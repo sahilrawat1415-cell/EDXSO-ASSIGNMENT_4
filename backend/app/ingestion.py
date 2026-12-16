@@ -446,10 +446,10 @@ REGION_CONFIGS: dict[str, dict] = {
     "united_states": {
         "tavily_country": "united states",
         "query_terms": '(USA OR "United States" OR US)',
-        "preferred_subdomains": ("www.linkedin.com",),
+        "preferred_subdomains": (),
         "foreign_subdomains": ("in.linkedin.com", "uk.linkedin.com", "ca.linkedin.com", "au.linkedin.com", "ae.linkedin.com", "sg.linkedin.com"),
         "positive": re.compile(
-            r"(\bunited states\b|\busa\b|\bu\.s\.\b|,\s*[A-Z]{2}\b|\bcalifornia\b|\btexas\b|\bnew york\b|\bflorida\b|\bmassachusetts\b|\bwash(?:ington)?\b|\bindiana\b|\billinois\b)",
+            r"(\bunited states\b|\busa\b|\bu\.s\.\b|(?-i:,\s*[A-Z]{2}\b)|\bcalifornia\b|\btexas\b|\bnew york\b|\bflorida\b|\bmassachusetts\b|\bwash(?:ington)?\b|\bindiana\b|\billinois\b)",
             re.I,
         ),
         "foreign": re.compile(

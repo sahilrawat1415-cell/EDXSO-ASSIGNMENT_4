@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS runs (
     ranking_priority TEXT NOT NULL DEFAULT 'balanced',
     custom_preference TEXT NOT NULL DEFAULT '',
     search_window_used TEXT NOT NULL DEFAULT '',
+    stages_json TEXT NOT NULL DEFAULT '[]',
     created_at TEXT NOT NULL
 );
 

@@ -5,7 +5,9 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from groq import BadRequestError, Groq, NotFoundError, RateLimitError
 
@@ -457,12 +459,25 @@ def analyze_and_rank(
                 post_focus=post_focus,
             )
 
-    analyzed_pairs: list[tuple[CommenterAnalysis, str]] = []
+    model_lock = threading.Lock()
     current_model = used_model
-    for c in commenters:
-        analysis, resolved_model = _analyze_one(c, current_model)
-        current_model = resolved_model
-        analyzed_pairs.append((analysis, resolved_model))
+
+    def _run_worker(c: DeduplicatedCommenter) -> tuple[CommenterAnalysis, str]:
+        nonlocal current_model
+        with model_lock:
+            hint_model = current_model
+        analysis, resolved_model = _analyze_one(c, hint_model)
+        if resolved_model != hint_model:
+            with model_lock:
+                current_model = resolved_model
+        return analysis, resolved_model
+
+    if ai_mode == "groq_qwen" and len(commenters) > 1:
+        max_workers = max(1, min(6, int(os.getenv("GROQ_MAX_CONCURRENCY", "4")), len(commenters)))
+        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+            analyzed_pairs = list(executor.map(_run_worker, commenters))
+    else:
+        analyzed_pairs = [_run_worker(c) for c in commenters]
 
     for commenter, (analysis, resolved_model) in zip(commenters, analyzed_pairs):
         used_model = resolved_model

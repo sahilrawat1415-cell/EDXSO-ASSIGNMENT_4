@@ -174,6 +174,26 @@ export interface HealthStatus {
   groq_configured: boolean;
   tavily_configured: boolean;
   groq_model: string;
+  auth_required?: boolean;
+}
+
+const TOKEN_STORAGE_KEY = "edxso_operator_token";
+
+export function getStoredOperatorToken(): string {
+  if (typeof window === "undefined") return "";
+  return window.localStorage.getItem(TOKEN_STORAGE_KEY) || "";
+}
+
+export function setStoredOperatorToken(token: string): void {
+  if (typeof window === "undefined") return;
+  const trimmed = token.trim();
+  if (trimmed) window.localStorage.setItem(TOKEN_STORAGE_KEY, trimmed);
+  else window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+}
+
+function authHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  const token = getStoredOperatorToken();
+  return token ? { ...extra, "X-Operator-Token": token } : extra;
 }
 
 export const API_BASE_URL =
@@ -208,7 +228,7 @@ export async function listRuns(): Promise<RunListItem[]> {
 export async function createRun(payload: RunRequestPayload): Promise<RunResponse> {
   const res = await fetch(`${API_BASE_URL}/api/runs`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify(payload),
   });
   return handleJson<RunResponse>(res);
@@ -224,7 +244,7 @@ export async function getRun(runId: string): Promise<RunResponse> {
 export async function parseCommentsCsv(csvText: string): Promise<SuppliedCommentInput[]> {
   const res = await fetch(`${API_BASE_URL}/api/parse-comments-csv`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify({ csv_text: csvText }),
   });
   return handleJson<SuppliedCommentInput[]>(res);
@@ -233,6 +253,7 @@ export async function parseCommentsCsv(csvText: string): Promise<SuppliedComment
 export async function deleteRun(runId: string): Promise<{ deleted: boolean; run_id: string }> {
   const res = await fetch(`${API_BASE_URL}/api/runs/${encodeURIComponent(runId)}`, {
     method: "DELETE",
+    headers: authHeaders(),
   });
   return handleJson<{ deleted: boolean; run_id: string }>(res);
 }

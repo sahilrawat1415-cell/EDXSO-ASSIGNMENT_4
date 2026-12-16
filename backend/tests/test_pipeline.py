@@ -5,12 +5,15 @@ from __future__ import annotations
 import csv
 import io
 import json
-from pathlib import Path
-
+import threading
+import time
 from datetime import date, timedelta
+from pathlib import Path
+from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 
+from app import ai as ai_mod
 from app import ingestion
 from app import main as api_main
 from app.db import Database, export_run_csv, export_run_json
@@ -745,3 +748,190 @@ def test_phrase_match_classification_and_raw_comment_count(tmp_path: Path) -> No
     assert res.posts[0].commenter_count == 1
     assert res.posts[1].raw_comment_count == 1
     assert res.posts[1].commenter_count == 1
+
+
+def test_united_states_region_regex_ignores_lowercase_two_letter_words() -> None:
+    status_false = ingestion._region_match_status(
+        url="https://www.linkedin.com/posts/host_sample",
+        title="EdTech discussion",
+        job_location=None,
+        body_text="Yes, it works well, at school events, in general.",
+        region="united_states",
+    )
+    status_true = ingestion._region_match_status(
+        url="https://www.linkedin.com/posts/host_sample",
+        title="EdTech discussion",
+        job_location="Austin, TX",
+        body_text="School district update.",
+        region="united_states",
+    )
+    assert status_false == "neutral"
+    assert status_true == "match"
+    assert ingestion.REGION_CONFIGS["united_states"]["positive"].search("Yes, it works, at home, in class.") is None
+
+
+def test_persisted_stages_sqlite_closing_and_csv_formula_escaping(tmp_path: Path) -> None:
+    db_file = tmp_path / "stages_sanitize.db"
+    db = Database(db_file)
+    empty_post_url = "https://www.linkedin.com/posts/host_empty-activity-7535000000000000201-xx"
+    res = execute_pipeline(
+        RunRequest(
+            phrase="K12 B2B Sales",
+            data_mode="supplied_only",
+            supplied_posts=[
+                {
+                    "post_url": empty_post_url,
+                    "author": "Empty Host",
+                    "snippet": "No comments attached yet.",
+                }
+            ],
+            ai_mode="deterministic_test",
+        ),
+        db,
+    )
+    assert res.stages[2].status == "warning"
+    assert res.stages[3].status == "skipped"
+
+    reloaded = db.get_run(res.run_id)
+    assert reloaded is not None
+    assert reloaded.stages[2].status == "warning"
+    assert reloaded.stages[3].status == "skipped"
+
+    runs = db.list_runs()
+    assert runs[0].search_window_used == "User-supplied posts"
+
+    inj_res = execute_pipeline(
+        RunRequest(
+            phrase="=SUM(1,2)",
+            data_mode="supplied_only",
+            supplied_posts=[
+                {
+                    "post_url": empty_post_url,
+                    "author": "Host",
+                    "snippet": "K12 B2B Sales discussion.",
+                }
+            ],
+            supplied_comments=[
+                {
+                    "post_url": empty_post_url,
+                    "commenter_name": "@EvilUser",
+                    "profile_url": "https://www.linkedin.com/in/evil-user/",
+                    "current_role": "+CMD",
+                    "organization": "-Org",
+                    "comment_text": "=HYPERLINK(\"http://example.com\")",
+                }
+            ],
+            ai_mode="deterministic_test",
+        ),
+        db,
+    )
+    csv_rows = list(csv.DictReader(io.StringIO(export_run_csv(inj_res))))
+    assert csv_rows[0]["name"] == "'@EvilUser"
+    assert csv_rows[0]["current_role"] == "'+CMD"
+    assert csv_rows[0]["organization"] == "'-Org"
+    assert csv_rows[0]["search_phrase"] == "'=SUM(1,2)"
+
+    # Because _connect closes handles on exit, deleting the DB file immediately succeeds on Windows.
+    db_file.unlink()
+    assert not db_file.exists()
+
+
+def test_api_token_rate_limit_and_cors(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "api_guard.db"))
+    monkeypatch.setenv("API_ACCESS_TOKEN", "secret-demo-token")
+    monkeypatch.setenv("API_RATE_LIMIT_PER_MIN", "2")
+    monkeypatch.setenv("ENABLE_RATE_LIMIT_IN_TESTS", "1")
+    api_main._RATE_BUCKETS.clear()
+
+    client = TestClient(api_main.app)
+    assert client.get("/health").json()["auth_required"] is True
+
+    # Missing token rejected on mutating endpoints
+    payload = {"phrase": "K12 B2B Sales", "data_mode": "labeled_test_dataset", "ai_mode": "deterministic_test"}
+    assert client.post("/api/runs", json=payload).status_code == 401
+    assert client.post("/api/parse-comments-csv", json={"csv_text": "a,b\n1,2"}).status_code == 401
+
+    # Valid token works and rate limits after 2 requests/min
+    headers = {"X-Operator-Token": "secret-demo-token"}
+    r1 = client.post("/api/runs", json=payload, headers=headers)
+    assert r1.status_code == 200
+    assert client.post("/api/runs", json=payload, headers={"Authorization": "Bearer secret-demo-token"}).status_code == 200
+    assert client.post("/api/runs", json=payload, headers=headers).status_code == 429
+
+    # DELETE requires token too
+    run_id = r1.json()["run_id"]
+    assert client.delete(f"/api/runs/{run_id}").status_code == 401
+    assert client.delete(f"/api/runs/{run_id}", headers=headers).status_code == 200
+
+    # Narrowed CORS rejects unrelated vercel subdomains
+    bad_cors = client.get("/health", headers={"Origin": "https://attacker-site.vercel.app"})
+    assert "access-control-allow-origin" not in bad_cors.headers
+    good_cors = client.get("/health", headers={"Origin": "https://edxso-linkedin-discovery-inky.vercel.app"})
+    assert good_cors.headers.get("access-control-allow-origin") == "https://edxso-linkedin-discovery-inky.vercel.app"
+
+
+def test_parallel_groq_analysis_preserves_order(monkeypatch) -> None:
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_fake_test_key_123456")
+    monkeypatch.setenv("GROQ_MAX_CONCURRENCY", "4")
+
+    active_threads: set[int] = set()
+    lock = threading.Lock()
+
+    class _FakeCompletions:
+        def create(self, **kwargs):
+            with lock:
+                active_threads.add(threading.get_ident())
+            time.sleep(0.05)
+            user_msg = kwargs["messages"][1]["content"]
+            name_line = next(line for line in user_msg.splitlines() if line.startswith("Name: "))
+            person_name = name_line.removeprefix("Name: ").strip()
+            payload = {
+                "current_role": "School Advisor",
+                "organization": "Test Org",
+                "location": "Bengaluru, India",
+                "ecosystem_indicators": ["school_consultant_advisor"],
+                "school_ecosystem_fit": 35,
+                "authority_and_reach": 24,
+                "engagement_intent": 22,
+                "confidence": "high",
+                "match_explanation": f"Verified {person_name} fit.",
+            }
+            return SimpleNamespace(
+                choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps(payload)))]
+            )
+
+    class _FakeGroq:
+        def __init__(self, **kwargs):
+            self.chat = SimpleNamespace(completions=_FakeCompletions())
+
+    monkeypatch.setattr(ai_mod, "Groq", _FakeGroq)
+
+    from app.schemas import DeduplicatedCommenter, MatchedPostRef
+
+    commenters = [
+        DeduplicatedCommenter(
+            id=f"c_{i}",
+            normalized_profile_url=f"https://www.linkedin.com/in/user-{i}",
+            profile_url=f"https://www.linkedin.com/in/user-{i}",
+            name=f"User {i:02d}",
+            data_origin="supplied",
+            matched_posts=[
+                MatchedPostRef(
+                    post_id=f"p_{i}",
+                    post_url=f"https://www.linkedin.com/posts/host_{i}",
+                    author="Host",
+                    comment_text="Advising 10 K-12 schools on curriculum.",
+                )
+            ],
+        )
+        for i in range(4)
+    ]
+
+    ranked, used_model = ai_mod.analyze_and_rank(
+        phrase="K12 B2B Sales",
+        commenters=commenters,
+        ai_mode="groq_qwen",
+    )
+    assert used_model == ai_mod.DEFAULT_GROQ_MODEL
+    assert [r.name for r in ranked] == ["User 00", "User 01", "User 02", "User 03"]
+    assert len(active_threads) >= 2

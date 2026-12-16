@@ -6,8 +6,10 @@ import csv
 import io
 import json
 import sqlite3
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Iterator
 
 from .schemas import (
     DeduplicatedCommenter,
@@ -36,11 +38,16 @@ class Database:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_schema()
 
-    def _connect(self) -> sqlite3.Connection:
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON;")
-        return conn
+        try:
+            with conn:
+                yield conn
+        finally:
+            conn.close()
 
     def _init_schema(self) -> None:
         schema_sql = SCHEMA_PATH.read_text(encoding="utf-8")
@@ -57,6 +64,7 @@ class Database:
                 "ranking_priority": "TEXT NOT NULL DEFAULT 'balanced'",
                 "custom_preference": "TEXT NOT NULL DEFAULT ''",
                 "search_window_used": "TEXT NOT NULL DEFAULT ''",
+                "stages_json": "TEXT NOT NULL DEFAULT '[]'",
             }
             for col_name, col_def in run_migrations.items():
                 if col_name not in existing_run_cols:
@@ -100,17 +108,19 @@ class Database:
         ranking_priority: str = "balanced",
         custom_preference: str = "",
         search_window_used: str = "",
+        stages: list[StageSummary] | None = None,
     ) -> None:
         """Persist a completed 6-stage run inside one atomic transaction."""
+        stages_payload = json.dumps([s.model_dump() for s in (stages or [])])
         with self._connect() as conn:
             conn.execute(
                 """
                 INSERT INTO runs (
                     id, phrase, data_mode, data_label, ai_mode, model_name,
                     post_focus, region, max_age_days, target_persona, ranking_priority, custom_preference,
-                    search_window_used, created_at
+                    search_window_used, stages_json, created_at
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     run_id,
@@ -126,6 +136,7 @@ class Database:
                     ranking_priority,
                     custom_preference,
                     search_window_used,
+                    stages_payload,
                     created_at,
                 ),
             )
@@ -337,14 +348,18 @@ class Database:
                     )
                 )
 
-            stages = [
-                StageSummary(stage_number=1, name="Phrase Input", status="completed", detail=f'Phrase: "{run_row["phrase"]}"'),
-                StageSummary(stage_number=2, name="Post Discovery", status="completed", detail=f"{len(posts)} posts loaded ({run_row['data_label']})"),
-                StageSummary(stage_number=3, name="Commenter Extraction", status="completed", detail=f"{len(ranked)} unique commenters deduplicated"),
-                StageSummary(stage_number=4, name="AI Analysis", status="completed", detail=f"Analyzed with {run_row['model_name']}"),
-                StageSummary(stage_number=5, name="Ranking", status="completed", detail="Ranked by contextual fit, authority, engagement, and multi-post bonus"),
-                StageSummary(stage_number=6, name="Results", status="completed", detail="Persisted and ready for CSV/JSON export"),
-            ]
+            raw_stages = json.loads(run_row["stages_json"] or "[]")
+            if raw_stages:
+                stages = [StageSummary(**item) for item in raw_stages]
+            else:
+                stages = [
+                    StageSummary(stage_number=1, name="Phrase Input", status="completed", detail=f'Phrase: "{run_row["phrase"]}"'),
+                    StageSummary(stage_number=2, name="Post Discovery", status="completed" if posts else "warning", detail=f"{len(posts)} posts loaded ({run_row['data_label']})"),
+                    StageSummary(stage_number=3, name="Commenter Extraction", status="completed" if ranked else "warning", detail=f"{len(ranked)} unique commenters deduplicated" if ranked else "No commenters extracted"),
+                    StageSummary(stage_number=4, name="AI Analysis", status="completed" if ranked else "skipped", detail=f"Analyzed with {run_row['model_name']}" if ranked else "No commenters to analyze"),
+                    StageSummary(stage_number=5, name="Ranking", status="completed" if ranked else "skipped", detail="Ranked by contextual fit, authority, engagement, and multi-post bonus"),
+                    StageSummary(stage_number=6, name="Results", status="completed", detail="Persisted and ready for CSV/JSON export"),
+                ]
 
             return RunResponse(
                 run_id=run_row["id"],
@@ -394,6 +409,7 @@ class Database:
                     target_persona=r["target_persona"],
                     ranking_priority=r["ranking_priority"],
                     custom_preference=r["custom_preference"],
+                    search_window_used=r["search_window_used"] or "",
                     created_at=r["created_at"],
                     post_count=r["post_count"],
                     influencer_count=r["influencer_count"],
@@ -427,6 +443,13 @@ class Database:
             return cur.rowcount
 
 
+def _csv_safe(value: object) -> object:
+    """Neutralize spreadsheet formula prefixes to prevent CSV formula injection."""
+    if isinstance(value, str) and value and value.lstrip()[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return f"'{value}"
+    return value
+
+
 def export_run_csv(run: RunResponse) -> str:
     """Serialize ranked commenters + post-to-commenter traceability to CSV."""
     output = io.StringIO()
@@ -457,31 +480,30 @@ def export_run_csv(run: RunResponse) -> str:
         ]
     )
     for item in run.ranked_influencers:
-        writer.writerow(
-            [
-                item.rank,
-                item.name,
-                item.profile_url,
-                item.current_role or "not available",
-                item.organization or "not available",
-                item.location or "not available",
-                "; ".join(ind.value for ind in item.ecosystem_indicators),
-                item.relevance_score,
-                item.school_ecosystem_fit,
-                item.authority_and_reach,
-                item.engagement_intent,
-                item.multi_post_bonus,
-                item.confidence,
-                item.match_explanation,
-                len(item.commented_posts),
-                "; ".join(p.post_url for p in item.commented_posts),
-                " | ".join(f"[{p.author}] {p.comment_text}" for p in item.commented_posts),
-                item.data_origin,
-                run.phrase,
-                run.ai_mode,
-                run.model_name,
-            ]
-        )
+        row = [
+            item.rank,
+            item.name,
+            item.profile_url,
+            item.current_role or "not available",
+            item.organization or "not available",
+            item.location or "not available",
+            "; ".join(ind.value for ind in item.ecosystem_indicators),
+            item.relevance_score,
+            item.school_ecosystem_fit,
+            item.authority_and_reach,
+            item.engagement_intent,
+            item.multi_post_bonus,
+            item.confidence,
+            item.match_explanation,
+            len(item.commented_posts),
+            "; ".join(p.post_url for p in item.commented_posts),
+            " | ".join(f"[{p.author}] {p.comment_text}" for p in item.commented_posts),
+            item.data_origin,
+            run.phrase,
+            run.ai_mode,
+            run.model_name,
+        ]
+        writer.writerow([_csv_safe(col) for col in row])
     return output.getvalue()
 
 

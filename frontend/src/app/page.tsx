@@ -10,6 +10,7 @@ import {
   fetchHealth,
   getExportUrl,
   getRun,
+  getStoredOperatorToken,
   HealthStatus,
   listRuns,
   parseCommentsCsv,
@@ -18,6 +19,7 @@ import {
   RegionCode,
   RunListItem,
   RunResponse,
+  setStoredOperatorToken,
   SuppliedCommentInput,
   SuppliedPostInput,
   TargetPersona,
@@ -183,6 +185,7 @@ export default function HomePage() {
   const [suppliedText, setSuppliedText] = useState("");
   const [suppliedInputKind, setSuppliedInputKind] = useState<"csv" | "json">("csv");
   const [pinnedPosts, setPinnedPosts] = useState<SuppliedPostInput[]>([]);
+  const [operatorToken, setOperatorToken] = useState("");
 
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [runData, setRunData] = useState<RunResponse | null>(null);
@@ -217,6 +220,7 @@ export default function HomePage() {
   }
 
   useEffect(() => {
+    setOperatorToken(getStoredOperatorToken());
     refreshMetadata();
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -663,6 +667,35 @@ export default function HomePage() {
                   />
                 </div>
               </div>
+
+              {(health?.auth_required || (errorMsg && errorMsg.includes("Unauthorized"))) && (
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: 10,
+                    alignItems: "center",
+                    paddingTop: 12,
+                    borderTop: "1px solid var(--border)",
+                  }}
+                >
+                  <label htmlFor="operator-token-input" className="overline">
+                    Operator Token:
+                  </label>
+                  <input
+                    id="operator-token-input"
+                    type="password"
+                    className="input"
+                    style={{ flex: "1 1 260px", maxWidth: 420 }}
+                    value={operatorToken}
+                    onChange={(e) => {
+                      setOperatorToken(e.target.value);
+                      setStoredOperatorToken(e.target.value);
+                    }}
+                    placeholder="Enter API_ACCESS_TOKEN to run or delete discovery runs"
+                  />
+                </div>
+              )}
             </div>
 
             {/* Supplied Comments / Posts Input Drawer for Compliant Live Modes */}

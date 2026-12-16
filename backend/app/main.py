@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import hmac
 import os
+import threading
+import time
+from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from groq import AuthenticationError as GroqAuthenticationError
@@ -63,15 +67,62 @@ cors_origins = [
     for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000,http://localhost:3001").split(",")
     if origin.strip()
 ]
+cors_origin_regex = (
+    os.getenv(
+        "CORS_ORIGIN_REGEX",
+        r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$|^https://edxso-linkedin-discovery(?:-[a-z0-9-]+)*\.vercel\.app$",
+    ).strip()
+    or None
+)
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
-    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1|.*\.vercel\.app)(:\d+)?$",
+    allow_origin_regex=cors_origin_regex,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization", "X-Operator-Token"],
 )
+
+_RATE_LOCK = threading.Lock()
+_RATE_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
+
+
+def _require_operator_token(request: Request) -> None:
+    """Enforce optional operator bearer/header token when API_ACCESS_TOKEN is configured."""
+    expected = os.getenv("API_ACCESS_TOKEN", "").strip()
+    if not expected:
+        return
+    auth = request.headers.get("authorization", "")
+    bearer = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+    candidate = request.headers.get("x-operator-token", "").strip() or bearer
+    if not candidate or not hmac.compare_digest(candidate, expected):
+        raise HTTPException(
+            status_code=401,
+            detail="Unauthorized: provide a valid operator token (X-Operator-Token or Bearer).",
+        )
+
+
+def _enforce_rate_limit(request: Request) -> None:
+    """Fixed 60-second sliding-window rate limit per IP to guard paid LLM/search quotas."""
+    if "PYTEST_CURRENT_TEST" in os.environ and os.getenv("ENABLE_RATE_LIMIT_IN_TESTS") != "1":
+        return
+    limit = int(os.getenv("API_RATE_LIMIT_PER_MIN", "12"))
+    if limit <= 0:
+        return
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    client_ip = forwarded or (request.client.host if request.client else "unknown")
+    now = time.monotonic()
+    with _RATE_LOCK:
+        bucket = _RATE_BUCKETS[client_ip]
+        while bucket and now - bucket[0] >= 60.0:
+            bucket.popleft()
+        if len(bucket) >= limit:
+            raise HTTPException(
+                status_code=429,
+                detail=f"Rate limit reached ({limit} runs/min). Wait a moment before retrying.",
+            )
+        bucket.append(now)
 
 
 class CsvParseRequest(BaseModel):
@@ -89,6 +140,7 @@ def health_check() -> dict:
         "groq_configured": bool(groq_key and not groq_key.startswith("gsk_your_")),
         "tavily_configured": bool(tavily_key and not tavily_key.startswith("tvly_your_")),
         "groq_model": os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b"),
+        "auth_required": bool(os.getenv("API_ACCESS_TOKEN", "").strip()),
     }
 
 
@@ -99,9 +151,11 @@ def list_runs() -> list[RunListItem]:
 
 
 @app.post("/api/runs", response_model=RunResponse)
-def create_run(payload: RunRequest) -> RunResponse:
+def create_run(payload: RunRequest, request: Request) -> RunResponse:
     """Execute stages 1 through 6 and return full traceable results."""
     _reload_env_keys()
+    _require_operator_token(request)
+    _enforce_rate_limit(request)
     db = _get_db()
     try:
         return execute_pipeline(payload, db)
@@ -128,8 +182,10 @@ def create_run(payload: RunRequest) -> RunResponse:
 
 
 @app.post("/api/parse-comments-csv", response_model=list[SuppliedCommentInput])
-def parse_comments_csv(payload: CsvParseRequest) -> list[SuppliedCommentInput]:
+def parse_comments_csv(payload: CsvParseRequest, request: Request) -> list[SuppliedCommentInput]:
     """Parse user-exported CSV comments into structured SuppliedCommentInput rows."""
+    _reload_env_keys()
+    _require_operator_token(request)
     parsed = parse_supplied_comments_csv(payload.csv_text)
     if not parsed:
         raise HTTPException(
@@ -170,8 +226,10 @@ def export_run(run_id: str, format: str = Query(default="csv", pattern="^(csv|js
 
 
 @app.delete("/api/runs/{run_id}")
-def delete_run(run_id: str) -> dict:
+def delete_run(run_id: str, request: Request) -> dict:
     """Delete a run and purge orphaned commenter records."""
+    _reload_env_keys()
+    _require_operator_token(request)
     deleted = _get_db().delete_run(run_id)
     if not deleted:
         raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")

@@ -141,26 +141,6 @@ def execute_pipeline(request: RunRequest, db: Database) -> RunResponse:
         post_focus=request.post_focus,
     )
 
-    db.save_run(
-        run_id=run_id,
-        phrase=request.phrase.strip(),
-        data_mode=request.data_mode,
-        data_label=data_label,
-        ai_mode=request.ai_mode,
-        model_name=used_model,
-        created_at=created_at,
-        posts=posts,
-        commenters=commenters,
-        ranked=ranked,
-        post_focus=request.post_focus,
-        region=request.region,
-        max_age_days=request.max_age_days,
-        target_persona=request.target_persona,
-        ranking_priority=request.ranking_priority,
-        custom_preference=request.custom_preference,
-        search_window_used=search_window_used,
-    )
-
     stages = [
         StageSummary(
             stage_number=1,
@@ -200,6 +180,27 @@ def execute_pipeline(request: RunRequest, db: Database) -> RunResponse:
             detail=f"Saved run {run_id} with CSV/JSON export traceability",
         ),
     ]
+
+    db.save_run(
+        run_id=run_id,
+        phrase=request.phrase.strip(),
+        data_mode=request.data_mode,
+        data_label=data_label,
+        ai_mode=request.ai_mode,
+        model_name=used_model,
+        created_at=created_at,
+        posts=posts,
+        commenters=commenters,
+        ranked=ranked,
+        post_focus=request.post_focus,
+        region=request.region,
+        max_age_days=request.max_age_days,
+        target_persona=request.target_persona,
+        ranking_priority=request.ranking_priority,
+        custom_preference=request.custom_preference,
+        search_window_used=search_window_used,
+        stages=stages,
+    )
 
     return RunResponse(
         run_id=run_id,
