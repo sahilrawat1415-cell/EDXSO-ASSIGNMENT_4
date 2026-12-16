@@ -1,6 +1,12 @@
 # EDXSO LinkedIn School Influencer Discovery Tool
 
-AI-powered 6-stage discovery application that accepts a topic phrase (demo phrase: `"K12 B2B Sales"`), discovers 5 recent LinkedIn posts, extracts and deduplicates commenters with full post-to-commenter traceability, analyzes school-ecosystem relevance via **Groq Qwen** (`qwen/qwen3.8-27b`), and exports ranked outreach lists in **CSV** and **JSON**.
+AI-powered 6-stage discovery application that accepts a topic phrase (e.g., `"K12 B2B Sales"`, `"School Leadership"`, `"K12 EdTech"`), discovers 5 recent LinkedIn posts or high-follower company job listings, extracts and deduplicates commenters with full post-to-commenter traceability, analyzes school-ecosystem relevance via **Groq Qwen** (`qwen/qwen3.8-27b` with automatic `openai/gpt-oss-20b` / `120b` fallback), and exports ranked outreach lists in **CSV** and **JSON**.
+
+## Live Deployment
+
+- **Live App (Vercel Services — Next.js + FastAPI):** https://edxso-linkedin-discovery-inky.vercel.app
+- **API Health Check:** https://edxso-linkedin-discovery-inky.vercel.app/backend/health
+- **GitHub Repository:** https://github.com/sahilrawat1415-cell/EDXSO-ASSIGNMENT_4
 
 ---
 
@@ -18,10 +24,10 @@ assignment 4/
 │   │   ├── ai.py              # Stages 4–5 (Groq Qwen structured analysis + anchored ranking)
 │   │   └── db.py              # SQLite persistence + CSV/JSON traceable exporters
 │   ├── data/
-│   │   ├── k12_test_dataset.json        # Clearly labeled offline test dataset
+│   │   ├── k12_test_dataset.json        # Verified real-profile K-12 snapshot (5 posts, 23 real commenters)
 │   │   └── sample_supplied_comments.csv # CSV template for user-exported comments
 │   ├── tests/
-│   │   └── test_pipeline.py   # pytest suite for dedup, traceability, ranking, recency, region
+│   │   └── test_pipeline.py   # pytest suite for dedup, traceability, ranking, recency, region, city, preferences
 │   ├── schema.sql             # Relational SQLite schema
 │   ├── pyproject.toml
 │   └── .env.example
@@ -33,6 +39,7 @@ assignment 4/
 │   ├── src/lib/api.ts
 │   ├── next.config.ts         # Local /backend -> 127.0.0.1:8000 proxy rewrite
 │   └── .env.example
+├── vercel.json                # Vercel Services routing (Next.js frontend + FastAPI backend)
 ├── docs/
 │   └── technical_note.md      # Architecture, compliance, AI ranking & limitations
 └── genesis-DESIGN.md          # UI design system specification
@@ -98,7 +105,9 @@ uv run python -m app.cli run "K12 B2B Sales" --mode labeled_test_dataset --ai-mo
 uv run python -m app.cli run "K12 B2B Sales" --mode labeled_test_dataset --ai-mode deterministic_test
 ```
 
-Supported `--region` values: `global`, `united_states`, `india`, `united_kingdom`, `canada`, `australia`, `uae`, `singapore`.
+Supported `--region` values: `global`, `united_states`, `india`, `united_kingdom`, `canada`, `australia`, `uae`, `singapore`, plus Indian city presets (`india_bengaluru`, `india_delhi_ncr`, `india_mumbai`, `india_hyderabad`, `india_pune`, `india_chennai`, `india_kolkata`, `india_ahmedabad`, `india_jaipur`, `india_kochi`, `india_lucknow`, `india_chandigarh`).
+
+Optional audience preference flags: `--target-persona` (`all_ecosystem`, `former_principal_or_leader`, `school_consultant_advisor`, `school_director_owner_trustee`, `edu_entrepreneur_network_pro`, `multi_school_operator`, `school_decision_maker_connector`, `custom`), `--ranking-priority` (`balanced`, `topic_fit`, `authority`, `engagement`), and `--custom-preference "<text>"`.
 
 ---
 
