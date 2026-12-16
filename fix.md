@@ -54,7 +54,7 @@ This list comes from reviewing the assignment PDF, README, `vercel.json`, `.giti
 ### 8. README and technical note
 - [x] Updated `docs/technical_note.md` covering architecture, data retrieval, AI method, preference-aware ranking logic, limitations and setup.
 - [x] Stated the data access limitation accurately matching our live Tavily + CSV/JSON implementation.
-- [x] Added GitHub and live Vercel links to `README.md` (add demo video link once recorded).
+- [x] Added GitHub, live Vercel, and Google Drive demo video links to `README.md`.
 
 ### 9. Sample output
 - [x] Added `sample_output/` (`sample_k12_results.csv` and `sample_k12_results.json`) generated from the synthetic labeled test fixture (`labeled_test_dataset`).
@@ -64,7 +64,7 @@ This list comes from reviewing the assignment PDF, README, `vercel.json`, `.giti
 - [x] Applied WCAG contrast fixes in `frontend/src/app/globals.css` and `frontend/src/app/page.tsx` (`#6B6B6B` text instead of `#9C9C9C`; `#4F46E5` behind white button/active-chip text) while leaving `genesis-DESIGN.md` untouched per user decision.
 
 ### 11. Demo video (5–10 minutes)
-Generated `demo_video/edxso_walkthrough.mp4` (`9m 41s`, `1920x1080` MP4, ElevenLabs `eleven_v4` George voiceover + live Vercel UI captures + presentation slides via `scripts/generate_demo_video.mjs`, gitignored locally for YouTube/Loom/Drive upload):
+Uploaded to Google Drive (https://drive.google.com/file/d/1OM1pFBoLv5sWI5R6wDY-7TSoJCCnkBnp/view?usp=sharing — `9m 41s`, `1920x1080` MP4 built via `scripts/generate_demo_video.mjs` with ElevenLabs `eleven_v4` George voiceover + live Vercel UI captures + presentation slides):
 - [x] Phrase input
 - [x] Post discovery
 - [x] Commenter extraction and coverage counts
