@@ -1,0 +1,296 @@
+{
+  "dataset_label": "Verified Real Public LinkedIn Snapshot (Retrieved via Tavily Search & Extract)",
+  "phrase": "K12 B2B Sales",
+  "posts": [
+    {
+      "post_url": "https://www.linkedin.com/posts/sarah-mckenna-mat_last-week-i-asked-sales-experience-or-education-activity-7503407274196062209-Qy2A",
+      "author": "Sarah McKenna, MAT",
+      "published_date": "2026-09-09",
+      "snippet": "# Sarah McKenna, MAT’s Post Last week I asked: sales experience or education experience, which matters more in EdTech sales? 69% of you said education experience. My audience skews education-heavy, so I wouldn't read that as a neutral market signal. What it does tell me is how strongly people in this space feel about it, which is its own kind of interesting. But it raised a bigger question for me.",
+      "reactions_count": 111,
+      "comments_count": 29,
+      "comments": [
+        {
+          "commenter_name": "Meredith Williams M.Ed",
+          "profile_url": "https://www.linkedin.com/in/meredith-williams-m-ed-7974b23a",
+          "current_role": null,
+          "organization": null,
+          "location": null,
+          "headline_or_bio": null,
+          "comment_text": "I think about this the same way I would leadership in healthcare. If I were hiring a hospital CEO, would I value someone who only understands business and leadership, or someone who also understands the medical field? That’s how I see education experience in EdTech. Sales and leadership skills matter, but understanding the people, challenges, and systems you’re serving matters too.",
+          "comment_date": "2mo"
+        },
+        {
+          "commenter_name": "Stephanie Hanson",
+          "profile_url": "https://www.linkedin.com/in/stephaniewhanson",
+          "current_role": "Creative Director at History Unboxed",
+          "organization": "History Unboxed",
+          "location": "Jeffersonton, Virginia, United States",
+          "headline_or_bio": "Creative Director at History Unboxed",
+          "comment_text": "I think the humility piece you mentioned is key. No one person needs to be an expert in an organization, but learning has to flow in every direction for true success. I'd say it doesn't have to be a teacher in the C-suite as long as the C-suite is good at listening from below. That being said, I think the flexible thinking that's built in the classroom can be a highly transferable skill for leadership.",
+          "comment_date": "2mo"
+        },
+        {
+          "commenter_name": "Glenn Dourish",
+          "profile_url": "https://uk.linkedin.com/in/glenn-dourish-936614158",
+          "current_role": "Strategic Business Development Executive",
+          "organization": null,
+          "location": "Telford, England, United Kingdom",
+          "headline_or_bio": "🧗‍♂️Helping International Schools Elevate Learning | EdTech Expert",
+          "comment_text": "If you’re a K12 edtech leader with no lived K12 experience, I think the risk can become that you have less frame of reference for good. That can mean even a good leader ultimately listens to experienced voices going down the wrong path. In other words, they can do everything right and still be wrong. Some level of industry experience can help to protect against this.",
+          "comment_date": "2mo"
+        },
+        {
+          "commenter_name": "Michael Harris",
+          "profile_url": "https://www.linkedin.com/in/mpoweredtechsales",
+          "current_role": "Founder",
+          "organization": null,
+          "location": "Greater Milwaukee United States",
+          "headline_or_bio": "Sales Professional | Problem-Solver | Critical Thinker | Process Improver | Client Advocate | Husband | Father",
+          "comment_text": "Having worked in multiple industries, including selling into Fortune 100, a major difference is that ROI isn't always as easy to quantify. Many edtech providers sell outcomes but they can't guarantee them (i.e. student success isn't more complex that a math calculation that can demonstrate More profit after x months). Others sell on time savings but it might be for a small subset of people that would have cascading ramifications for others that might not be worth it. Fewer companies sell on cost savings and when they do, it's still tightly coupled with change management at scale. Since districts aren't for profit, they're often more comfortable paying a bit more for the incumbent despite tough budget, provided it's not broken or in the absence of a cost-cutting directive that will be scrutinized. In edtech, you're rarely selling to the end user. Great edtech sellers understand the interconnected nature of their solutions and can speak to how their solutions will make things easier for multiple stakeholders, and they find ways to bring those people into the conversation to validate the benefits and build a coalition of support so leaders are comfortable with the change.",
+          "comment_date": "2mo"
+        },
+        {
+          "commenter_name": "Gehad Abdalla, MBA, M.Ed.",
+          "profile_url": "https://eg.linkedin.com/in/gehad-abdalla",
+          "current_role": null,
+          "organization": null,
+          "location": null,
+          "headline_or_bio": null,
+          "comment_text": "I completely agree with this. After 13 years in EdTech, having started from the academic side myself, I’ve come to believe that strong sales skills can absolutely transfer into education. I’ve hired people into my team with great sales experience but zero education or EdTech background because I believed they could learn the industry. And I’ve seen it work. If someone has solid sales fundamentals, the right attitude, and a genuine willingness to understand the product, the educators, and the market they’re selling into, they can absolutely achieve their potential in EdTech. Industry knowledge can be learned. The ability to sell, listen, adapt, and build trust is much harder to teach.",
+          "comment_date": "2mo"
+        },
+        {
+          "commenter_name": "Alexandra Augustine",
+          "profile_url": "https://www.linkedin.com/in/alexandra-augustine-45425788",
+          "current_role": "US Sales And Marketing Director",
+          "organization": null,
+          "location": "Berkeley, California, United States",
+          "headline_or_bio": "US Sales and Marketing Director @ LoiLoNote USA | Global Leadership",
+          "comment_text": "As someone in EdTech sales who has never been an educator, I can tell you... it's so hard! I was only successful when I learned about the classroom environment and district environment. I don't think it is necessary to have been a teacher to sell EdTech, but I do think it is necessary to have an avenue to experience the classroom environment, connect with educators transparently (and not about your product), and research how districts function. It should be part of all new-hire onboarding in EdTech sales and it should be a continuous routine to nurture the relationship with educators using your product by physically going to see them. Sales, in general, is so much about trust, but even more so in EdTech because the stakes are literally shaping the future.",
+          "comment_date": "2mo"
+        },
+        {
+          "commenter_name": "Adnan Drak alsebai",
+          "profile_url": "https://sa.linkedin.com/in/adnands",
+          "current_role": "Chief Executive Officer",
+          "organization": null,
+          "location": "Newark, Delaware, United States",
+          "headline_or_bio": "CEO @ atlas world edtech | Project Manager @ khsoosi.com | Software Engineer",
+          "comment_text": "The June budget death is real — every EdTech builder needs someone who lived that cycle. I'd add one more layer: in markets where classroom realities differ sharply from Western assumptions baked into most platforms, that insider voice becomes even more critical. Product decisions made without it don't just sound wrong — they land in a fundamentally different context than the team imagined.",
+          "comment_date": "2mo"
+        },
+        {
+          "commenter_name": "Hruday Mouly",
+          "profile_url": "https://www.linkedin.com/in/hrudaymouly",
+          "current_role": "Founder & CAIO",
+          "organization": null,
+          "location": "Bengaluru, Karnataka, India",
+          "headline_or_bio": "Founder @ Vertex Agent AI | Helping SaaS Founders Fix the 5-Hour SDR Response Gap ⚡ | AI Voice + Text Sales Automation That Books Meetings in 60 Seconds",
+          "comment_text": "That gap between who loves the pilot and who can actually release budget is where I've watched real deals stall. Nobody said no, the calendar just closed before anyone realized there was another signature needed. The K-12 person in the room is usually the one who catches that early instead of finding out in June.",
+          "comment_date": "2mo"
+        },
+        {
+          "commenter_name": "Lacey Kottkamp",
+          "profile_url": "https://www.linkedin.com/in/lacey-kottkamp-a4503659",
+          "current_role": "Vice President, Government Solutions & Partnerships",
+          "organization": null,
+          "location": "Indianapolis, Indiana, United States",
+          "headline_or_bio": "Expert in Early Care and Education Policy & Systems | Experienced ECE Systems Building & Strategic Leader | 15+ Years Driving Innovation & Impact in Local, State & Federal ECE Programs",
+          "comment_text": "I’m an ECE policy nerd who’s spent my career in state government and federal technical assistance supporting states as they build and administer child care and early learning systems. More recently, I’ve moved into government tech focused on ECE data systems… a parallel space to K-12 EdTech. I don’t believe everyone building government technology needs to come from ECE. But I do believe ECE expertise needs to be close to the decisions shaping the technology. That’s why I value how my current company is structured: we intentionally pair technology expertise with deep ECE subject-matter expertise. Knowing what to build is different from understanding why the system works the way it does. Bringing both perspectives to the table helps ensure technology is built for the ECE sector, with the people who understand it.",
+          "comment_date": "2mo"
+        },
+        {
+          "commenter_name": "Kate Tyree",
+          "profile_url": "https://www.linkedin.com/in/kate-tyree-53697a26b",
+          "current_role": "Account Executive",
+          "organization": null,
+          "location": "Dallas-Fort Worth Metroplex United States",
+          "headline_or_bio": "Family Engagement Specialist",
+          "comment_text": "Having sat on both sides of this, as an elementary administrator, working at the district level, and now in sales, I couldn’t agree more that you need both perspectives at the decision-making and C-suite table. Educators bring incredible strengths in communicating complex ideas, building positive cultures, and understanding the day-to-day realities. But without a strong grasp of core business operations, cash flow, and financial strategy, that educational empathy won't keep the lights on.",
+          "comment_date": "2mo"
+        }
+      ]
+    },
+    {
+      "post_url": "https://www.linkedin.com/posts/amandalanicek_one-thing-vendors-need-to-understand-before-activity-7511044245424689152-HL_B",
+      "author": "Amanda Lanicek",
+      "published_date": "2026-09-30",
+      "snippet": "# K12 Sales: Understand District Budgets and Pricing Matters One thing vendors need to understand before selling into K12: Schools are not buying with extra money. A district budget usually comes from local taxes, state funding, and federal programs. That changes the entire conversation. ➔ They are accountable for every dollar ➔ They work within a fixed annual budget ➔ They cannot create new reven",
+      "reactions_count": 114,
+      "comments_count": 39,
+      "comments": [
+        {
+          "commenter_name": "Greg Simmons",
+          "profile_url": "https://www.linkedin.com/in/sledtechgreg",
+          "current_role": "Named Account Manager - SLED - Indiana",
+          "organization": "Linewize by Qoria",
+          "location": "Newburgh, Indiana, United States",
+          "headline_or_bio": "Territory Director at Linewize by Qoria | 20 Under 40 Award Recipient | Father | Husband | Umpire | CoSN Volunteer HoF ‘25 | Global Channel Sales MVP ‘24",
+          "comment_text": "I was given 2 pieces of advice growing up I believe prepped me for this exact thing: 1) Right out of college, I sold cars. I had a customer tell me pretty directly, “I understand you have to make a living. You don’t have to make the entire thing off of me.” 2) I had another person tell me, “you treat your customers the right way every time, and the growth of your business, and your profits, will take care of themselves.” (My mom and dad, respectively)",
+          "comment_date": "1mo"
+        },
+        {
+          "commenter_name": "Anthony T.",
+          "profile_url": "https://www.linkedin.com/in/anthonytagler",
+          "current_role": "Owner & Executive Team Lead",
+          "organization": null,
+          "location": "Roselle, Illinois, United States",
+          "headline_or_bio": "In an ever evolving technology landscape with more mobile devices being utilized than ever, the management & security of these devices shouldn’t be complicated but simpl™",
+          "comment_text": "It’s posts like this that are maddening. More times than not a vendors proposal is being weighed against OTHER PROPOSALS. And there are ways to create revenue within school districts. One of those ways is through value recovery on your aging IT assets/hardware. There are thousands of districts that just keep using the same partner because “it’s what we’ve always done” or another vendor isn’t “registered with the (xxxxx) board of education”. Well guess which vendors these massive school systems place on these approved vendors lists? The massive companies who keep ripping you guys off. Your content is always driven around what is wrong with the SALES folks, maybe start turning some of your attention to fixing what’s broken in the K-12 buying process? End rant.",
+          "comment_date": "1mo"
+        },
+        {
+          "commenter_name": "Steve Lawhorn",
+          "profile_url": "https://www.linkedin.com/in/steve-lawhorn-7b0b571",
+          "current_role": null,
+          "organization": null,
+          "location": "Mansfield, Ohio, United States",
+          "headline_or_bio": null,
+          "comment_text": "Having sold IT services to schools for years, I continuously looked for bargains, charged fair prices and when services took a bit more time and materials, just absorbed it...the big thing is I setup schools for success, designed how to spend grant funds wisely, deep conversations about what trends were happening at bigger districts and let the small school know. It is a unique life as a IT vendor to schools...",
+          "comment_date": "1mo"
+        },
+        {
+          "commenter_name": "Shreyas K.",
+          "profile_url": "https://www.linkedin.com/in/shreyas-koushik",
+          "current_role": "Director Of Strategic Partnerships K 12 Education",
+          "organization": null,
+          "location": "Dublin, Ohio, United States",
+          "headline_or_bio": "ICF Associate Certified Coach | I Empower Leaders to Achieve Work-Life Balance and Make Meaningful Career Shifts with Personalised Coaching | Executive-Life Coach | Host - \"Coach Talks With Shreyas\"",
+          "comment_text": "The issue isn’t that AEs earn commissions, it’s whether the incentive structure rewards closing a deal more than creating measurable value for students and schools. In K12, responsible selling means understanding the opportunity cost of every dollar and being willing to prove that the investment deserves its place in the budget.",
+          "comment_date": "1mo"
+        },
+        {
+          "commenter_name": "Corey Ryan, MBA, CPC",
+          "profile_url": "https://www.linkedin.com/in/coreymryan",
+          "current_role": "Account Executive",
+          "organization": null,
+          "location": "Austin, Texas Metropolitan Area United States",
+          "headline_or_bio": "Leader in meaningful, large system change for school districts and state education agencies",
+          "comment_text": "You’re absolutely right that value is measured against all the competing priorities for not only money but also time (ex time to set up, train, integrate, etc.). While I do think corporations don’t think of the products in that way, I also I don’t know if sales pros are focused on commissions. They’re not inflating price to earn more. I think most sales professionals just want success, and that could be based on a small sale, large sale, or just a clear “no thank you.” Commissions is how sales people get paid, but more importantly, it’s how they don’t get fired or laid off. While I know only inside of the private/public coin makes a profit, it’s generally not the salesperson. It’s the owners (usually a private equity firm so far removed from education, it’s scary). The sales pro is just another parent working a job, probably making less money working the k-12 market than other sales markets. It’s not as stressful or scrutinized as school leaders or teachers, but it is a job. Thank you for continuing to share your insight. I find your post thoughtful and provoking. It’s just the EOQ so I’m feeling extra “chatty” today 😊. Cheers to all the school districts serving kids and all the sales reps trying to hit targets.",
+          "comment_date": "1mo"
+        },
+        {
+          "commenter_name": "Michael Harris",
+          "profile_url": "https://www.linkedin.com/in/mpoweredtechsales",
+          "current_role": "Founder",
+          "organization": null,
+          "location": "Greater Milwaukee United States",
+          "headline_or_bio": "Sales Professional | Problem-Solver | Critical Thinker | Process Improver | Client Advocate | Husband | Father",
+          "comment_text": "Having served in K12 sales for nearly a decade, I can tell you with very high level of confidence that sales professionals aren't pricing with their commission check in mind. There's not the type of markup that you would see in something like a used car business whereby you could pad margins by 30 40% and make a ton more money by ripping someone off. In fact, most Price books have guardrails around changing prices up or down as there is a strong desire to have as equitable of pricing as possible. A better framing might be, are the investors that own these decisions creating scenarios in which their product is overpriced relative to the market or the value they provide based on the revenue goals they put upon the organizations. Generally speaking, I've found K12 pricing to be a fair value relative to what's in the market but there are certainly opportunities for districts to reduce costs without under supporting their product strategic goals.",
+          "comment_date": "1mo"
+        },
+        {
+          "commenter_name": "Robert W.",
+          "profile_url": "https://www.linkedin.com/in/robert-westhoefer",
+          "current_role": "Regional Vice President Of Sales",
+          "organization": null,
+          "location": "San Antonio, Texas Metropolitan Area United States",
+          "headline_or_bio": "Sales Leadership/Educational Leader/Motivator/Strategist",
+          "comment_text": "One more wrinkle in K-12: the same $50K can be easy or nearly impossible to spend depending on which funding source it has to come from. It’s not just “is there budget?” It’s “is this an allowable use, is the funding recurring, and what happens when that funding ends?” Knowing where the money comes from matters almost as much as the price.",
+          "comment_date": "1mo"
+        },
+        {
+          "commenter_name": "Woody Rust",
+          "profile_url": "https://www.linkedin.com/in/woody-rust-37117a12",
+          "current_role": "Regional Sales Director",
+          "organization": "Howard Technology Solutions",
+          "location": "Shreveport, Louisiana, United States",
+          "headline_or_bio": "Sr. Educational Account Manager at Howard Technology Solutions",
+          "comment_text": "A GOOD Vendor/Partner is a steward of tax payer money. Realizes it is a trust, and not a commission check. I pay taxes. I do not want them wasted.",
+          "comment_date": "1mo"
+        },
+        {
+          "commenter_name": "Rebecca Lareau",
+          "profile_url": "https://www.linkedin.com/in/rebecca-lareau",
+          "current_role": "Manager Of K-12 Educational Services",
+          "organization": null,
+          "location": "Charlotte, North Carolina, United States",
+          "headline_or_bio": "Manager, K-12 Educational Services-Ed Tech-Global Literacy",
+          "comment_text": "Viewing this through a lens of being in a school building and now outside of one, I suppose the first question is how much money does the district actually have, and where are they required to spend it? Not every dollar is going to produce a student outcome we can point to. Some spending is simply necessary. Where I start asking more questions is with the money districts do have discretion over. Vendor relationships get comfortable. Contracts get renewed. Programs become “what we’ve always used.” And sometimes no one stops to ask is this actually working for students? When we’re spending public dollars, that's an important question.",
+          "comment_date": "1mo"
+        }
+      ]
+    },
+    {
+      "post_url": "https://www.linkedin.com/posts/karimkuperhause_i-have-made-questionable-career-decisions-activity-7534979958268481536-dCtb",
+      "author": "Karim Kuperhause",
+      "published_date": "2026-12-05",
+      "snippet": "I have made questionable career decisions in K-12 education at an alarming rate so that my peers can look at their own careers and think, \"Actually, I'm doing alright.\" It’s a service I provide free of charge. I started out as a kindergarten teacher, stayed in the elementary classroom for 14 years, and somewhere in the middle thought, \"You know what would really balance my nervous system? Building",
+      "reactions_count": null,
+      "comments_count": 3,
+      "comments": [
+        {
+          "commenter_name": "Nida D.",
+          "profile_url": "https://pk.linkedin.com/in/nida-d-a12914328",
+          "current_role": null,
+          "organization": null,
+          "location": null,
+          "headline_or_bio": null,
+          "comment_text": "Much needed reminder 😅",
+          "comment_date": "2d"
+        },
+        {
+          "commenter_name": "John Faig",
+          "profile_url": "https://www.linkedin.com/in/johnfaig",
+          "current_role": "Director Of Technology",
+          "organization": null,
+          "location": "Rockville, Maryland, United States",
+          "headline_or_bio": null,
+          "comment_text": "Thanks for sharing your journey Which assumption about schools do you most often have to revisit with founders because of what you learnt running tutoring programmes on site?",
+          "comment_date": "5d"
+        },
+        {
+          "commenter_name": "David Huang",
+          "profile_url": "https://www.linkedin.com/in/davidihuang1",
+          "current_role": null,
+          "organization": null,
+          "location": null,
+          "headline_or_bio": null,
+          "comment_text": "That is very real, Karim. for the founders reading, the superintendent may not have replied because other things have distracted them. • reach out to them again • share valuelable insight (not just sale pitches) • answer questions every district leader is asking • provide resources for district leaders. Be an answer to their problems.",
+          "comment_date": "3d"
+        }
+      ]
+    },
+    {
+      "post_url": "https://www.linkedin.com/posts/pamela-pacheco-362306167_hiring-accountexecutive-k12-activity-7531065739579932672-ZEFg",
+      "author": "Pamela Pacheco",
+      "published_date": "2026-11-24",
+      "snippet": "🎯 I'm hiring an Account Executive for a growing, mission-driven K-12 EdTech client. This role is built for a true hunter who wants to own new business development, build a strong pipeline, and close deals with school districts and education agencies. [...] \n- Competitive salary + commission - Territ",
+      "reactions_count": null,
+      "comments_count": 1,
+      "comments": [
+        {
+          "commenter_name": "David hi",
+          "profile_url": "https://www.linkedin.com/in/david-hi-037548383",
+          "current_role": null,
+          "organization": null,
+          "location": null,
+          "headline_or_bio": null,
+          "comment_text": "I am interested I am in Chicago",
+          "comment_date": "2w"
+        }
+      ]
+    },
+    {
+      "post_url": "https://www.linkedin.com/posts/school-data-solutions_welcomedan-edtech-newhire-activity-7528184034607374336-WE16",
+      "author": "School Data Solutions",
+      "published_date": "2026-11-16",
+      "snippet": "Dan, welcome to SchoolData! We're thrilled to have you with us on this journey. Looking forward to everything we'll accomplish for districts and students together.",
+      "reactions_count": null,
+      "comments_count": 1,
+      "comments": [
+        {
+          "commenter_name": "Ginny Norton",
+          "profile_url": "https://www.linkedin.com/in/ginnyn",
+          "current_role": null,
+          "organization": null,
+          "location": null,
+          "headline_or_bio": null,
+          "comment_text": "Dan, welcome to SchoolData! We're thrilled to have you with us on this journey. Looking forward to everything we'll accomplish for districts and students together.",
+          "comment_date": "1w"
+        }
+      ]
+    }
+  ]
+}
