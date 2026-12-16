@@ -2,7 +2,7 @@
 
 ## 1. Architecture Overview
 
-The application implements the 6-stage discovery workflow (`Phrase Input -> Post Discovery -> Commenter Extraction -> AI Analysis -> Ranking -> Results`) across a lean Python backend (`FastAPI` + `Typer` CLI) and a `Next.js 15` frontend styled with the Genesis design system (`genesis-DESIGN.md`), deployed cleanly together via **Vercel Services** (`vercel.json`).
+The application implements the 6-stage discovery workflow (`Phrase Input -> Post Discovery -> Commenter Extraction -> AI Analysis -> Ranking -> Results`) across a lean Python backend (`FastAPI` + `Typer` CLI) and a `Next.js 15` frontend styled with the Genesis design system, deployed cleanly together via **Vercel Services** (`vercel.json`).
 
 - **Backend (`backend/app/`):**
   - `main.py`: FastAPI REST API + CSV/JSON export endpoints + startup retention cleanup + automatic `/tmp/discovery.db` fallback on Vercel read-only filesystems.

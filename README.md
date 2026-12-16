@@ -46,9 +46,8 @@ assignment 4/
 ├── scripts/
 │   └── generate_demo_video.mjs # ElevenLabs TTS + Chrome + FFmpeg 1080p walkthrough generator
 ├── sample_output/             # Sample CSV & JSON exports generated from labeled test fixture
-├── docs/
-│   └── technical_note.md      # Architecture, compliance, AI ranking & limitations
-└── genesis-DESIGN.md          # UI design system specification
+└── docs/
+    └── technical_note.md      # Architecture, compliance, AI ranking & limitations
 ```
 
 ---
