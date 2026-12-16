@@ -7,6 +7,7 @@ AI-powered 6-stage discovery application that accepts a topic phrase (e.g., `"K1
 - **Live App (Vercel Services — Next.js + FastAPI):** https://edxso-linkedin-discovery-inky.vercel.app
 - **API Health Check:** https://edxso-linkedin-discovery-inky.vercel.app/backend/health
 - **GitHub Repository:** https://github.com/sahilrawat1415-cell/EDXSO-ASSIGNMENT_4
+- **Walkthrough Video (9m 41s, 1080p MP4):** Built locally at `demo_video/edxso_walkthrough.mp4` via [scripts/generate_demo_video.mjs](scripts/generate_demo_video.mjs) (ElevenLabs `eleven_v4` narration + live Vercel UI captures + architecture slides; gitignored so you can upload and share externally)
 
 ---
 
@@ -42,6 +43,8 @@ assignment 4/
 │   ├── package.json
 │   └── .env.example
 ├── vercel.json                # Vercel Services routing (Next.js frontend + FastAPI backend)
+├── scripts/
+│   └── generate_demo_video.mjs # ElevenLabs TTS + Chrome + FFmpeg 1080p walkthrough generator
 ├── sample_output/             # Sample CSV & JSON exports generated from labeled test fixture
 ├── docs/
 │   └── technical_note.md      # Architecture, compliance, AI ranking & limitations

@@ -64,9 +64,10 @@ This list comes from reviewing the assignment PDF, README, `vercel.json`, `.giti
 - [x] Applied WCAG contrast fixes in `frontend/src/app/globals.css` and `frontend/src/app/page.tsx` (`#6B6B6B` text instead of `#9C9C9C`; `#4F46E5` behind white button/active-chip text) while leaving `genesis-DESIGN.md` untouched per user decision.
 
 ### 11. Demo video (5–10 minutes)
-- [ ] Phrase input
-- [ ] Post discovery
-- [ ] Commenter extraction and coverage counts
-- [ ] AI analysis, ranking and explanations
-- [ ] CSV/JSON export with post-to-commenter traceability
-- [ ] The data access limitation
+Generated `demo_video/edxso_walkthrough.mp4` (`9m 41s`, `1920x1080` MP4, ElevenLabs `eleven_v4` George voiceover + live Vercel UI captures + presentation slides via `scripts/generate_demo_video.mjs`, gitignored locally for YouTube/Loom/Drive upload):
+- [x] Phrase input
+- [x] Post discovery
+- [x] Commenter extraction and coverage counts
+- [x] AI analysis, ranking and explanations
+- [x] CSV/JSON export with post-to-commenter traceability
+- [x] The data access limitation
