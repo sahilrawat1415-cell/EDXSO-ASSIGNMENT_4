@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS runs (
     target_persona TEXT NOT NULL DEFAULT 'all_ecosystem',
     ranking_priority TEXT NOT NULL DEFAULT 'balanced',
     custom_preference TEXT NOT NULL DEFAULT '',
+    search_window_used TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL
 );
 
@@ -26,6 +27,8 @@ CREATE TABLE IF NOT EXISTS posts (
     author TEXT NOT NULL,
     published_date TEXT,
     snippet TEXT NOT NULL,
+    raw_comment_count INTEGER NOT NULL DEFAULT 0,
+    phrase_match TEXT NOT NULL DEFAULT 'related',
     reactions_count INTEGER,
     comments_count INTEGER,
     followers_count INTEGER,

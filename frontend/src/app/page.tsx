@@ -146,7 +146,7 @@ const SAMPLE_SUPPLIED_JSON = JSON.stringify(
     posts: [
       {
         post_url: "https://www.linkedin.com/posts/example-k12-post-1",
-        author: "Sample Author",
+        author: "Sample Author (Test Fixture)",
         published_date: "2026-12-10",
         snippet: "K12 B2B Sales partnership strategies for multi-school trusts.",
       },
@@ -154,7 +154,7 @@ const SAMPLE_SUPPLIED_JSON = JSON.stringify(
     comments: [
       {
         post_url: "https://www.linkedin.com/posts/example-k12-post-1",
-        commenter_name: "Example School Advisor",
+        commenter_name: "Example School Advisor (Sample)",
         profile_url: "https://www.linkedin.com/in/example-school-advisor/",
         current_role: "K-12 Curriculum Consultant",
         organization: "BridgeEd Advisory",
@@ -574,7 +574,7 @@ export default function HomePage() {
                     className={`chip ${dataMode === "labeled_test_dataset" ? "chip-active" : ""}`}
                     onClick={() => setDataMode("labeled_test_dataset")}
                   >
-                    Verified Real K12 Snapshot
+                    Labeled Test Dataset (Sample)
                   </button>
                   <button
                     type="button"
@@ -897,7 +897,7 @@ export default function HomePage() {
                       marginBottom: 8,
                     }}
                   >
-                    <span className="font-code" style={{ fontSize: 12, color: "var(--neutral)" }}>
+                    <span className="font-code" style={{ fontSize: 12, color: "var(--text-secondary)" }}>
                       0{idx + 1}
                     </span>
                     <span className={badgeClass}>
@@ -936,7 +936,9 @@ export default function HomePage() {
                 {runData.custom_preference ? ` ("${runData.custom_preference}")` : ""} ·{" "}
                 {REGION_LINKEDIN_LABELS[runData.region] || "Global"} · {runData.compliance_notice}
               </div>
-              <span className="inline-badge font-code">{runData.model_name}</span>
+              <span className="inline-badge font-code">
+                {runData.ai_mode === "groq_qwen" ? "Groq AI" : "Deterministic Test"} · {runData.model_name}
+              </span>
             </div>
 
             {/* Stage 2: 5 Discovered LinkedIn Posts */}
@@ -962,6 +964,7 @@ export default function HomePage() {
                 <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
                   <span style={{ fontSize: 13, color: "var(--text-secondary)" }}>
                     Phrase: <span className="font-code">&quot;{runData.phrase}&quot;</span>
+                    {runData.search_window_used ? ` · Window: ${runData.search_window_used}` : ""}
                   </span>
                   <a
                     href={buildLinkedInSearchUrl(runData.phrase, postFocus, region, maxAgeDays)}
@@ -977,7 +980,14 @@ export default function HomePage() {
               </div>
 
               <div className="grid-posts">
-                {runData.posts.map((post, idx) => (
+                {runData.posts.map((post, idx) => {
+                  const capturedComments = Math.max(post.raw_comment_count || 0, post.commenter_count);
+                  const coverageLabel =
+                    post.comments_count != null
+                      ? `captured ${capturedComments} of ${post.comments_count} comments`
+                      : `captured ${capturedComments} comment${capturedComments === 1 ? "" : "s"}`;
+
+                  return (
                   <article
                     key={post.id}
                     className="card card-interactive"
@@ -989,11 +999,21 @@ export default function HomePage() {
                         justifyContent: "space-between",
                         alignItems: "center",
                         gap: 8,
+                        flexWrap: "wrap",
                       }}
                     >
-                      <span className="inline-badge font-code">Post 0{idx + 1}</span>
-                      <span style={{ fontSize: 12, color: "var(--neutral)" }}>
-                        {post.published_date || "Date n/a"}
+                      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        <span className="inline-badge font-code">Post 0{idx + 1}</span>
+                        <span
+                          className={`status-chip ${
+                            post.phrase_match === "exact" ? "status-completed" : "inline-badge"
+                          }`}
+                        >
+                          {post.phrase_match === "exact" ? "Exact phrase" : "Related topic"}
+                        </span>
+                      </div>
+                      <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+                        {post.published_date || "unknown"}
                       </span>
                     </div>
 
@@ -1060,11 +1080,11 @@ export default function HomePage() {
                         justifyContent: "space-between",
                         alignItems: "center",
                         gap: 8,
+                        flexWrap: "wrap",
                       }}
                     >
                       <span className="chip chip-static">
-                        {post.commenter_count} unique commenter
-                        {post.commenter_count === 1 ? "" : "s"}
+                        {coverageLabel} · {post.commenter_count} unique
                       </span>
                       <a
                         href={post.post_url}
@@ -1077,7 +1097,8 @@ export default function HomePage() {
                       </a>
                     </div>
                   </article>
-                ))}
+                  );
+                })}
               </div>
             </section>
 
@@ -1220,7 +1241,7 @@ export default function HomePage() {
                           disabled={isRunning}
                           onClick={handleRunLabeledDemo}
                         >
-                          Load Verified Real K12 Snapshot (5 Posts · 23 Profiles)
+                          Load Labeled K12 Test Dataset (5 Posts · 10 Sample Profiles)
                         </button>
                       </div>
                     </div>
@@ -1271,9 +1292,9 @@ export default function HomePage() {
                             </div>
 
                             <div style={{ fontSize: 13, color: "var(--text-secondary)" }}>
-                              {[inf.current_role, inf.organization, inf.location]
-                                .filter(Boolean)
-                                .join(" · ") || "Profile role/location unavailable"}
+                              Role: {inf.current_role || "not available"} · Org:{" "}
+                              {inf.organization || "not available"} · Location:{" "}
+                              {inf.location || "not available"}
                             </div>
 
                             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>

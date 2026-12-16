@@ -43,36 +43,44 @@ def test_pipeline_dedup_traceability_and_ranking(tmp_path: Path) -> None:
     )
 
     assert len(res.posts) == 5
-    # Verified real snapshot has 24 raw comments across 23 unique real commenters.
-    assert len(res.ranked_influencers) == 23
+    # Labeled offline test fixture has 14 raw comments across 10 unique sample profiles.
+    assert len(res.ranked_influencers) == 10
+    assert res.posts[0].phrase_match == "exact"
+    assert res.posts[1].phrase_match == "related"
+    assert res.posts[0].raw_comment_count == 4
 
     by_name = {item.name: item for item in res.ranked_influencers}
-    michael = by_name["Michael Harris"]
-    assert len(michael.commented_posts) == 2
-    assert michael.multi_post_bonus == 5
+    advisor = by_name["Sample Profile 01 (School Advisor)"]
+    assert len(advisor.commented_posts) == 3
+    assert advisor.multi_post_bonus == 10
 
-    # High-context K-12 profiles must outrank generic minimal comment ("I am interested I am in Chicago").
-    glenn = by_name["Glenn Dourish"]
-    david_hi = by_name["David hi"]
-    assert glenn.rank < david_hi.rank
-    assert michael.rank < david_hi.rank
+    # High-context K-12 profiles must outrank generic SaaS SDR & minimal noise comments.
+    trustee = by_name["Sample Profile 02 (Managing Trustee)"]
+    noise = by_name["Sample Profile 06 (Noise Commenter)"]
+    assert advisor.rank < trustee.rank < noise.rank
 
-    # Verify CSV and JSON exports preserve post-to-commenter traceability.
+    # Verify CSV and JSON exports preserve post-to-commenter traceability and "not available" defaults.
     csv_text = export_run_csv(res)
     rows = list(csv.DictReader(io.StringIO(csv_text)))
-    assert len(rows) == 23
-    michael_row = next(r for r in rows if r["name"] == "Michael Harris")
-    assert int(michael_row["commented_post_count"]) == 2
-    assert len(michael_row["commented_post_urls"].split("; ")) == 2
+    assert len(rows) == 10
+    advisor_row = next(r for r in rows if r["name"] == "Sample Profile 01 (School Advisor)")
+    assert int(advisor_row["commented_post_count"]) == 3
+    assert len(advisor_row["commented_post_urls"].split("; ")) == 3
+    assert advisor_row["ai_mode"] == "deterministic_test"
+    assert advisor_row["model_name"] == "deterministic-test-rubric"
+    noise_row = next(r for r in rows if r["name"] == "Sample Profile 06 (Noise Commenter)")
+    assert noise_row["current_role"] == "not available"
+    assert noise_row["organization"] == "not available"
+    assert noise_row["location"] == "not available"
 
     parsed_json = json.loads(export_run_json(res))
     assert len(parsed_json["posts"]) == 5
-    assert len(parsed_json["ranked_influencers"]) == 23
+    assert len(parsed_json["ranked_influencers"]) == 10
 
     # Verify DB reload & deletion cleanup.
     reloaded = db.get_run(res.run_id)
     assert reloaded is not None
-    assert len(reloaded.ranked_influencers) == 23
+    assert len(reloaded.ranked_influencers) == 10
     assert db.delete_run(res.run_id) is True
     assert db.get_run(res.run_id) is None
 
@@ -132,12 +140,14 @@ def test_tavily_recency_filter_and_date_decoding(monkeypatch) -> None:
     older_recent_day = (date.today() - timedelta(days=75)).isoformat()
     too_old_day = (date.today() - timedelta(days=400)).isoformat()
 
+    seen_start_dates: list[str] = []
+
     class FakeTavilyClient:
         def __init__(self, api_key: str) -> None:
             self.api_key = api_key
 
         def search(self, **kwargs):
-            assert kwargs["start_date"] == (date.today() - timedelta(days=180)).isoformat()
+            seen_start_dates.append(kwargs["start_date"])
             return {
                 "results": [
                     {
@@ -170,7 +180,10 @@ def test_tavily_recency_filter_and_date_decoding(monkeypatch) -> None:
     monkeypatch.setenv("TAVILY_API_KEY", "tvly-test-key")
     monkeypatch.setattr(ingestion, "TavilyClient", FakeTavilyClient)
 
-    posts = discover_posts_via_tavily("K12 B2B Sales", max_posts=5, max_age_days=180)
+    posts, window_used = ingestion.discover_posts_with_window("K12 B2B Sales", max_posts=5, max_age_days=180)
+    assert seen_start_dates[0] == (date.today() - timedelta(days=60)).isoformat()
+    assert (date.today() - timedelta(days=180)).isoformat() in seen_start_dates
+    assert "widened to 180 days" in window_used
     assert len(posts) == 2
     assert posts[0].published_date == recent_day
     assert posts[1].published_date == older_recent_day
@@ -675,3 +688,60 @@ def test_indian_city_filtering_and_influencer_ranking(tmp_path: Path, monkeypatc
     )
     assert res.ranked_influencers[0].name == "Ananya BLR"
     assert res.region == "india_bengaluru"
+
+
+def test_phrase_match_classification_and_raw_comment_count(tmp_path: Path) -> None:
+    db = Database(tmp_path / "phrase_coverage.db")
+    exact_post_url = "https://www.linkedin.com/posts/host_exact-activity-7535000000000000101-aa"
+    related_post_url = "https://www.linkedin.com/posts/host_related-activity-7535000000000000102-bb"
+
+    res = execute_pipeline(
+        RunRequest(
+            phrase="K12 B2B Sales",
+            data_mode="supplied_only",
+            supplied_posts=[
+                {
+                    "post_url": exact_post_url,
+                    "author": "Exact Host",
+                    "snippet": "Practical lessons from K-12 B2B Sales teams across schools.",
+                    "comments_count": 5,
+                },
+                {
+                    "post_url": related_post_url,
+                    "author": "Related Host",
+                    "snippet": "EdTech partnerships and teacher onboarding strategies.",
+                    "comments_count": 2,
+                },
+            ],
+            supplied_comments=[
+                {
+                    "post_url": exact_post_url,
+                    "commenter_name": "Repeat Commenter",
+                    "profile_url": "https://www.linkedin.com/in/repeat-commenter/",
+                    "comment_text": "First comment on budget timing.",
+                },
+                {
+                    "post_url": exact_post_url,
+                    "commenter_name": "Repeat Commenter",
+                    "profile_url": "https://www.linkedin.com/in/repeat-commenter/",
+                    "comment_text": "Second reply clarifying district review.",
+                },
+                {
+                    "post_url": related_post_url,
+                    "commenter_name": "Second Person",
+                    "profile_url": "https://www.linkedin.com/in/second-person/",
+                    "comment_text": "Teacher onboarding is critical.",
+                },
+            ],
+            ai_mode="deterministic_test",
+        ),
+        db,
+    )
+
+    assert res.posts[0].phrase_match == "exact"
+    assert res.posts[1].phrase_match == "related"
+    # Before deduplication, exact_post_url had 2 raw comments from 1 unique commenter.
+    assert res.posts[0].raw_comment_count == 2
+    assert res.posts[0].commenter_count == 1
+    assert res.posts[1].raw_comment_count == 1
+    assert res.posts[1].commenter_count == 1

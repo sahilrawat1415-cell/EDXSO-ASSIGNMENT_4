@@ -164,10 +164,13 @@ def run(
     posts_table.add_column("#", style="cyan", width=3)
     posts_table.add_column("Author")
     posts_table.add_column("Date")
-    posts_table.add_column("Comments", justify="right")
+    posts_table.add_column("Match")
+    posts_table.add_column("Captured", justify="right")
     posts_table.add_column("URL")
     for idx, p in enumerate(result.posts, start=1):
-        posts_table.add_row(str(idx), p.author, p.published_date or "-", str(p.commenter_count), p.post_url)
+        captured = p.raw_comment_count or p.commenter_count
+        cap_label = f"{captured}/{p.comments_count}" if p.comments_count is not None else str(captured)
+        posts_table.add_row(str(idx), p.author, p.published_date or "unknown", p.phrase_match, cap_label, p.post_url)
     console.print(posts_table)
 
     rank_table = Table(title=f"Ranked School-Ecosystem Influencers ({len(result.ranked_influencers)})")
@@ -178,7 +181,7 @@ def run(
     rank_table.add_column("Score", justify="right")
     rank_table.add_column("Indicators")
     for inf in result.ranked_influencers:
-        role_org = " · ".join(filter(None, [inf.current_role, inf.organization])) or "-"
+        role_org = f"{inf.current_role or 'not available'} · {inf.organization or 'not available'}"
         indicators = ", ".join(ind.value for ind in inf.ecosystem_indicators) or "none"
         rank_table.add_row(
             str(inf.rank),

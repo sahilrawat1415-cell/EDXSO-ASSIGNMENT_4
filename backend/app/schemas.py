@@ -54,6 +54,7 @@ TargetPersona = Literal[
     "custom",
 ]
 RankingPriority = Literal["balanced", "topic_fit", "authority", "engagement"]
+PhraseMatchType = Literal["exact", "related"]
 ConfidenceLevel = Literal["high", "medium", "low"]
 
 
@@ -85,6 +86,8 @@ class SuppliedPostInput(BaseModel):
     company_name: str | None = None
     location: str | None = None
     credibility_score: float | None = None
+    phrase_match: PhraseMatchType = "related"
+    raw_comment_count: int = 0
     comments: list[SuppliedCommentInput] = Field(default_factory=list)
 
 
@@ -129,6 +132,8 @@ class PostRecord(BaseModel):
     published_date: str | None = None
     snippet: str
     commenter_count: int = 0
+    raw_comment_count: int = 0
+    phrase_match: PhraseMatchType = "related"
     reactions_count: int | None = None
     comments_count: int | None = None
     followers_count: int | None = None
@@ -256,6 +261,7 @@ class RunResponse(BaseModel):
     target_persona: TargetPersona = "all_ecosystem"
     ranking_priority: RankingPriority = "balanced"
     custom_preference: str = ""
+    search_window_used: str = ""
     created_at: str
     stages: list[StageSummary]
     posts: list[PostRecord]
@@ -277,6 +283,7 @@ class RunListItem(BaseModel):
     target_persona: TargetPersona = "all_ecosystem"
     ranking_priority: RankingPriority = "balanced"
     custom_preference: str = ""
+    search_window_used: str = ""
     created_at: str
     post_count: int
     influencer_count: int

@@ -31,6 +31,7 @@ export type TargetPersona =
   | "school_decision_maker_connector"
   | "custom";
 export type RankingPriority = "balanced" | "topic_fit" | "authority" | "engagement";
+export type PhraseMatchType = "exact" | "related";
 export type AiMode = "groq_qwen" | "deterministic_test";
 
 export type EcosystemIndicator =
@@ -83,6 +84,8 @@ export interface PostRecord {
   published_date: string | null;
   snippet: string;
   commenter_count: number;
+  raw_comment_count?: number;
+  phrase_match?: PhraseMatchType;
   reactions_count?: number | null;
   comments_count?: number | null;
   followers_count?: number | null;
@@ -140,6 +143,7 @@ export interface RunResponse {
   target_persona: TargetPersona;
   ranking_priority: RankingPriority;
   custom_preference: string;
+  search_window_used?: string;
   created_at: string;
   stages: StageSummary[];
   posts: PostRecord[];
@@ -159,6 +163,7 @@ export interface RunListItem {
   target_persona: TargetPersona;
   ranking_priority: RankingPriority;
   custom_preference: string;
+  search_window_used?: string;
   created_at: string;
   post_count: number;
   influencer_count: number;

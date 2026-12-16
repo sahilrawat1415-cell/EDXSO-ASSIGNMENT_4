@@ -56,6 +56,7 @@ class Database:
                 "target_persona": "TEXT NOT NULL DEFAULT 'all_ecosystem'",
                 "ranking_priority": "TEXT NOT NULL DEFAULT 'balanced'",
                 "custom_preference": "TEXT NOT NULL DEFAULT ''",
+                "search_window_used": "TEXT NOT NULL DEFAULT ''",
             }
             for col_name, col_def in run_migrations.items():
                 if col_name not in existing_run_cols:
@@ -65,6 +66,8 @@ class Database:
                 row["name"] for row in conn.execute("PRAGMA table_info(posts)").fetchall()
             }
             migrations = {
+                "raw_comment_count": "INTEGER NOT NULL DEFAULT 0",
+                "phrase_match": "TEXT NOT NULL DEFAULT 'related'",
                 "reactions_count": "INTEGER",
                 "comments_count": "INTEGER",
                 "followers_count": "INTEGER",
@@ -96,6 +99,7 @@ class Database:
         target_persona: str = "all_ecosystem",
         ranking_priority: str = "balanced",
         custom_preference: str = "",
+        search_window_used: str = "",
     ) -> None:
         """Persist a completed 6-stage run inside one atomic transaction."""
         with self._connect() as conn:
@@ -104,9 +108,9 @@ class Database:
                 INSERT INTO runs (
                     id, phrase, data_mode, data_label, ai_mode, model_name,
                     post_focus, region, max_age_days, target_persona, ranking_priority, custom_preference,
-                    created_at
+                    search_window_used, created_at
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     run_id,
@@ -121,6 +125,7 @@ class Database:
                     target_persona,
                     ranking_priority,
                     custom_preference,
+                    search_window_used,
                     created_at,
                 ),
             )
@@ -130,10 +135,11 @@ class Database:
                     """
                     INSERT INTO posts (
                         id, run_id, post_url, author, published_date, snippet,
+                        raw_comment_count, phrase_match,
                         reactions_count, comments_count, followers_count,
                         applicants_count, company_name, location, credibility_score
                     )
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         post.id,
@@ -142,6 +148,8 @@ class Database:
                         post.author,
                         post.published_date,
                         post.snippet,
+                        post.raw_comment_count,
+                        post.phrase_match,
                         post.reactions_count,
                         post.comments_count,
                         post.followers_count,
@@ -256,6 +264,8 @@ class Database:
                     published_date=r["published_date"],
                     snippet=r["snippet"],
                     commenter_count=r["commenter_count"],
+                    raw_comment_count=r["raw_comment_count"] or r["commenter_count"],
+                    phrase_match=r["phrase_match"] or "related",
                     reactions_count=r["reactions_count"],
                     comments_count=r["comments_count"],
                     followers_count=r["followers_count"],
@@ -349,6 +359,7 @@ class Database:
                 target_persona=run_row["target_persona"],
                 ranking_priority=run_row["ranking_priority"],
                 custom_preference=run_row["custom_preference"],
+                search_window_used=run_row["search_window_used"] or "",
                 created_at=run_row["created_at"],
                 stages=stages,
                 posts=posts,
@@ -441,6 +452,8 @@ def export_run_csv(run: RunResponse) -> str:
             "comment_snippets",
             "data_origin",
             "search_phrase",
+            "ai_mode",
+            "model_name",
         ]
     )
     for item in run.ranked_influencers:
@@ -449,9 +462,9 @@ def export_run_csv(run: RunResponse) -> str:
                 item.rank,
                 item.name,
                 item.profile_url,
-                item.current_role or "",
-                item.organization or "",
-                item.location or "",
+                item.current_role or "not available",
+                item.organization or "not available",
+                item.location or "not available",
                 "; ".join(ind.value for ind in item.ecosystem_indicators),
                 item.relevance_score,
                 item.school_ecosystem_fit,
@@ -465,6 +478,8 @@ def export_run_csv(run: RunResponse) -> str:
                 " | ".join(f"[{p.author}] {p.comment_text}" for p in item.commented_posts),
                 item.data_origin,
                 run.phrase,
+                run.ai_mode,
+                run.model_name,
             ]
         )
     return output.getvalue()

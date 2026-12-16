@@ -16,6 +16,7 @@ from tavily import TavilyClient
 
 from .schemas import (
     DataMode,
+    PhraseMatchType,
     PostFocus,
     RankingPriority,
     RawCommenterProfile,
@@ -257,11 +258,13 @@ def _parse_extracted_post(
     # Real public comments visible before LinkedIn's sign-in gate
     extracted_comments: list[SuppliedCommentInput] = []
     comments_by_profile: dict[str, SuppliedCommentInput] = {}
+    raw_comment_hits = 0
     for name, profile_url, comment_age, body in _COMMENT_BLOCK_PATTERN.findall(head):
         norm_profile = normalize_linkedin_url(profile_url)
         clean_body = " ".join(body.split())
         if not norm_profile or not clean_body:
             continue
+        raw_comment_hits += 1
         if norm_profile in comments_by_profile:
             existing_comment = comments_by_profile[norm_profile]
             if clean_body not in existing_comment.comment_text:
@@ -278,7 +281,7 @@ def _parse_extracted_post(
         extracted_comments.append(item)
 
     if extracted_comments and comments_count is None:
-        comments_count = len(extracted_comments)
+        comments_count = raw_comment_hits
 
     # Author fallback from extracted post header when URL slug is /posts/activity-...
     actor_match = re.search(
@@ -299,6 +302,7 @@ def _parse_extracted_post(
     return {
         "reactions_count": reactions_count,
         "comments_count": comments_count,
+        "raw_comment_count": raw_comment_hits,
         "followers_count": followers_count,
         "applicants_count": applicants_count,
         "company_name": company_name,
@@ -629,26 +633,34 @@ def _score_candidate_post(
     )
 
 
-def discover_posts_via_tavily(
-    phrase: str,
-    max_posts: int = 5,
-    max_age_days: int = 180,
-    post_focus: PostFocus = "discussion",
-    region: RegionCode = "global",
-    target_persona: TargetPersona = "all_ecosystem",
-    ranking_priority: RankingPriority = "balanced",
-    custom_preference: str = "",
-) -> list[SuppliedPostInput]:
-    """Discover recent high-credibility LinkedIn posts or high-follower company jobs via Tavily."""
-    api_key = os.getenv("TAVILY_API_KEY", "").strip()
-    if not api_key or api_key.startswith("tvly_your_"):
-        raise ValueError(
-            "TAVILY_API_KEY is missing or still set to placeholder in backend/.env. "
-            "Add your key or run in 'labeled_test_dataset' / 'supplied_only' mode."
-        )
+def _classify_phrase_match(phrase: str, text: str) -> PhraseMatchType:
+    """Honest check: label 'exact' only when the searched phrase matches text directly."""
+    clean_phrase = re.sub(r"\s+", " ", phrase.strip().lower())
+    if not clean_phrase:
+        return "related"
+    haystack = re.sub(r"\s+", " ", text.lower())
+    # Collapse letter-hyphen-digit tokens (e.g. "k-12" -> "k12") symmetrically
+    norm_phrase = re.sub(r"[^a-z0-9]+", " ", re.sub(r"(?<=[a-z])-(?=\d)", "", clean_phrase)).strip()
+    norm_haystack = re.sub(r"[^a-z0-9]+", " ", re.sub(r"(?<=[a-z])-(?=\d)", "", haystack)).strip()
+    if clean_phrase in haystack or (norm_phrase and re.search(rf"\b{re.escape(norm_phrase)}\b", norm_haystack)):
+        return "exact"
+    return "related"
 
-    cutoff_date = (date.today() - timedelta(days=max_age_days)).isoformat()
-    client = TavilyClient(api_key=api_key)
+
+def _run_tavily_window(
+    *,
+    client: TavilyClient,
+    phrase: str,
+    max_posts: int,
+    window_days: int,
+    post_focus: PostFocus,
+    region: RegionCode,
+    target_persona: TargetPersona,
+    ranking_priority: RankingPriority,
+    custom_preference: str,
+) -> tuple[list[SuppliedPostInput], list[SuppliedPostInput]]:
+    """Run Tavily discovery + extract for one lookback window, returning (preferred_posts, ordered_top_posts)."""
+    cutoff_date = (date.today() - timedelta(days=window_days)).isoformat()
     region_cfg = REGION_CONFIGS.get(region, REGION_CONFIGS["global"])
     region_terms = f" {region_cfg['query_terms']}" if region_cfg["query_terms"] else ""
 
@@ -675,8 +687,6 @@ def discover_posts_via_tavily(
     response = client.search(**search_kwargs)
     raw_results = list(response.get("results", []))
 
-    # Supplement exact-quote discussion queries with unquoted terms when few posts match
-    # (handles hyphenated terms like K-12 and regional queries with tighter intersections).
     if post_focus == "discussion" and (len(phrase.split()) > 1 or bool(region_terms)):
         post_hits = [
             r for r in raw_results
@@ -688,7 +698,6 @@ def discover_posts_via_tavily(
             broad_resp = client.search(**broad_kwargs)
             raw_results.extend(broad_resp.get("results", []))
 
-    # Step-down regional fallback: Indian City -> broader India -> global, or Country -> global.
     if region.startswith("india_") and len(raw_results) < 5:
         india_terms = REGION_CONFIGS["india"]["query_terms"]
         india_query = (
@@ -774,7 +783,6 @@ def discover_posts_via_tavily(
 
     candidates.sort(key=lambda c: c["pre_priority"], reverse=True)
 
-    # Batch-extract candidate pages with advanced depth so public preview commenters and engagement metrics stay intact.
     extracted_by_url: dict[str, str] = {}
     dead_404_urls: set[str] = set()
     extract_targets = [c["url"] for c in candidates[:12]]
@@ -815,6 +823,7 @@ def discover_posts_via_tavily(
             parsed = {
                 "reactions_count": None,
                 "comments_count": None,
+                "raw_comment_count": 0,
                 "followers_count": None,
                 "applicants_count": None,
                 "company_name": title_company,
@@ -848,8 +857,7 @@ def discover_posts_via_tavily(
             body_text=parsed["body_text"],
             region=region,
         )
-
-        # Strip stale LinkedIn tracking parameters on job view links so URLs stay clean.
+        phrase_match = _classify_phrase_match(phrase, f"{c['title']} {parsed['body_text']} {parsed['snippet']}")
         clean_post_url = norm if "/jobs/" in norm else c["url"]
 
         post = SuppliedPostInput(
@@ -863,11 +871,12 @@ def discover_posts_via_tavily(
             applicants_count=parsed["applicants_count"],
             company_name=resolved_company,
             location=resolved_location,
+            phrase_match=phrase_match,
+            raw_comment_count=parsed.get("raw_comment_count", len(parsed["comments"])),
             comments=parsed["comments"],
         )
         parsed_rows.append((job_like, region_status, parsed["body_text"], post, parsed["company_url"], is_dead_404))
 
-    # For job/company listings, enrich company follower counts so reputable companies rank first.
     company_followers = (
         _fetch_company_followers(client, company_urls_to_fetch)
         if post_focus in ("job", "all") and company_urls_to_fetch
@@ -913,18 +922,93 @@ def discover_posts_via_tavily(
     fallback.sort(key=lambda row: row[1], reverse=True)
     fallback.sort(key=lambda row: row[0], reverse=True)
 
-    ordered = [post for _, _, post in preferred]
+    preferred_posts = [post for _, _, post in preferred]
+    ordered = list(preferred_posts)
     if len(ordered) < max_posts:
         ordered.extend(post for _, _, post in fallback)
 
-    top_posts = ordered[:max_posts]
+    return preferred_posts, ordered[:max_posts]
 
-    # Enrich real public commenters extracted from the top 5 posts with profile metadata.
+
+def discover_posts_with_window(
+    phrase: str,
+    max_posts: int = 5,
+    max_age_days: int = 180,
+    post_focus: PostFocus = "discussion",
+    region: RegionCode = "global",
+    target_persona: TargetPersona = "all_ecosystem",
+    ranking_priority: RankingPriority = "balanced",
+    custom_preference: str = "",
+) -> tuple[list[SuppliedPostInput], str]:
+    """Search the last 60 days first; widen up to max_age_days only if fewer than max_posts match."""
+    api_key = os.getenv("TAVILY_API_KEY", "").strip()
+    if not api_key or api_key.startswith("tvly_your_"):
+        raise ValueError(
+            "TAVILY_API_KEY is missing or still set to placeholder in backend/.env. "
+            "Add your key or run in 'labeled_test_dataset' / 'supplied_only' mode."
+        )
+
+    client = TavilyClient(api_key=api_key)
+    initial_window = min(60, max_age_days)
+    preferred_initial, top_initial = _run_tavily_window(
+        client=client,
+        phrase=phrase,
+        max_posts=max_posts,
+        window_days=initial_window,
+        post_focus=post_focus,
+        region=region,
+        target_persona=target_persona,
+        ranking_priority=ranking_priority,
+        custom_preference=custom_preference,
+    )
+
+    if max_age_days <= 60 or len(preferred_initial) >= max_posts:
+        top_posts = top_initial
+        window_used = f"Last {initial_window} days"
+    else:
+        _, top_widened = _run_tavily_window(
+            client=client,
+            phrase=phrase,
+            max_posts=max_posts,
+            window_days=max_age_days,
+            post_focus=post_focus,
+            region=region,
+            target_persona=target_persona,
+            ranking_priority=ranking_priority,
+            custom_preference=custom_preference,
+        )
+        top_posts = top_widened if len(top_widened) >= len(top_initial) else top_initial
+        window_used = f"Last 60 days (widened to {max_age_days} days; {len(preferred_initial)} in 60d)"
+
     all_extracted_comments = [comment for p in top_posts for comment in p.comments]
     if all_extracted_comments:
         _enrich_commenter_profiles(client, all_extracted_comments)
 
-    return top_posts
+    return top_posts, window_used
+
+
+def discover_posts_via_tavily(
+    phrase: str,
+    max_posts: int = 5,
+    max_age_days: int = 180,
+    post_focus: PostFocus = "discussion",
+    region: RegionCode = "global",
+    target_persona: TargetPersona = "all_ecosystem",
+    ranking_priority: RankingPriority = "balanced",
+    custom_preference: str = "",
+) -> list[SuppliedPostInput]:
+    """Discover recent high-credibility LinkedIn posts or high-follower company jobs via Tavily."""
+    posts, _ = discover_posts_with_window(
+        phrase=phrase,
+        max_posts=max_posts,
+        max_age_days=max_age_days,
+        post_focus=post_focus,
+        region=region,
+        target_persona=target_persona,
+        ranking_priority=ranking_priority,
+        custom_preference=custom_preference,
+    )
+    return posts
 
 
 def load_ingestion_data(
@@ -941,10 +1025,10 @@ def load_ingestion_data(
     supplied_posts: list[SuppliedPostInput],
     supplied_comments: list[SuppliedCommentInput],
     snapshot_path: Path = DEFAULT_SNAPSHOT_PATH,
-) -> tuple[list[SuppliedPostInput], list[RawCommenterProfile], str, str | None]:
+) -> tuple[list[SuppliedPostInput], list[RawCommenterProfile], str, str | None, str]:
     """
     Resolve posts (Stage 2) and raw commenter records (Stage 3) per selected data_mode.
-    Returns: (posts, raw_comments, data_label, stage3_warning)
+    Returns: (posts, raw_comments, data_label, stage3_warning, search_window_used)
     """
     if data_mode == "labeled_test_dataset":
         payload = json.loads(snapshot_path.read_text(encoding="utf-8"))
@@ -952,6 +1036,7 @@ def load_ingestion_data(
         posts: list[SuppliedPostInput] = []
         raw_comments: list[RawCommenterProfile] = []
         for raw_post in payload.get("posts", [])[:max_posts]:
+            post_comments = raw_post.get("comments", [])
             post = SuppliedPostInput(
                 post_url=raw_post["post_url"],
                 author=raw_post["author"],
@@ -959,9 +1044,11 @@ def load_ingestion_data(
                 snippet=raw_post["snippet"],
                 reactions_count=raw_post.get("reactions_count"),
                 comments_count=raw_post.get("comments_count"),
+                raw_comment_count=len(post_comments),
+                phrase_match=_classify_phrase_match(phrase, f"{raw_post['author']} {raw_post['snippet']}"),
             )
             posts.append(post)
-            for c in raw_post.get("comments", []):
+            for c in post_comments:
                 raw_comments.append(
                     RawCommenterProfile(
                         post_url=post.post_url,
@@ -973,13 +1060,13 @@ def load_ingestion_data(
                         location=c.get("location"),
                         headline_or_bio=c.get("headline_or_bio"),
                         comment_date=c.get("comment_date"),
-                        data_origin="real_tavily_snapshot",
+                        data_origin="labeled_test_dataset",
                     )
                 )
-        return posts, raw_comments, data_label, None
+        return posts, raw_comments, data_label, None, "Offline labeled test fixture"
 
     if data_mode == "tavily_supplied":
-        posts = discover_posts_via_tavily(
+        posts, search_window_used = discover_posts_with_window(
             phrase,
             max_posts=max_posts,
             max_age_days=max_age_days,
@@ -989,13 +1076,14 @@ def load_ingestion_data(
             ranking_priority=ranking_priority,
             custom_preference=custom_preference,
         )
-        # Allow supplied posts to supplement if fewer than max_posts returned.
         known_urls = {normalize_linkedin_url(p.post_url) for p in posts}
         for sp in supplied_posts:
             if len(posts) >= max_posts:
                 break
             if normalize_linkedin_url(sp.post_url) not in known_urls:
-                posts.append(sp)
+                sp_copy = sp.model_copy()
+                sp_copy.phrase_match = _classify_phrase_match(phrase, f"{sp.author} {sp.snippet}")
+                posts.append(sp_copy)
                 known_urls.add(normalize_linkedin_url(sp.post_url))
 
         raw_comments = _collect_supplied_comments(posts, supplied_comments, origin="tavily_extract_and_supplied")
@@ -1011,10 +1099,15 @@ def load_ingestion_data(
                     "Tavily discovered live public LinkedIn posts, but LinkedIn rendered 0 public comments before login on these posts. "
                     "Attach exported comments (JSON/CSV) to extract and rank additional commenters."
                 )
-        return posts, raw_comments, "Tavily Live Post Search & Public Extract", warning
+        return posts, raw_comments, "Tavily Live Post Search & Public Extract", warning, search_window_used
 
     # supplied_only mode
-    posts = list(supplied_posts[:max_posts])
+    posts = [
+        sp.model_copy(
+            update={"phrase_match": _classify_phrase_match(phrase, f"{sp.author} {sp.snippet}")}
+        )
+        for sp in supplied_posts[:max_posts]
+    ]
     if not posts and supplied_comments:
         seen: set[str] = set()
         for c in supplied_comments:
@@ -1026,6 +1119,7 @@ def load_ingestion_data(
                         post_url=c.post_url,
                         author="User-Supplied Post",
                         snippet=f'User-supplied post for phrase "{phrase}"',
+                        phrase_match="related",
                     )
                 )
             if len(posts) >= max_posts:
@@ -1037,7 +1131,7 @@ def load_ingestion_data(
         warning = "No supplied posts provided."
     elif not raw_comments:
         warning = "Supplied posts loaded, but no comments were attached for extraction."
-    return posts, raw_comments, "User-Supplied Post URLs & Exported Comments", warning
+    return posts, raw_comments, "User-Supplied Post URLs & Exported Comments", warning, "User-supplied posts"
 
 
 def _collect_supplied_comments(

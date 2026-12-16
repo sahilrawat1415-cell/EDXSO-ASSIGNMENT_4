@@ -1,0 +1,473 @@
+{
+  "run_id": "run_f1fd2e96a7",
+  "phrase": "K12 B2B Sales",
+  "data_mode": "labeled_test_dataset",
+  "data_label": "Clearly Labeled Offline Test Dataset (Sample Profiles)",
+  "ai_mode": "deterministic_test",
+  "model_name": "deterministic-test-rubric",
+  "post_focus": "discussion",
+  "region": "global",
+  "max_age_days": 180,
+  "target_persona": "all_ecosystem",
+  "ranking_priority": "balanced",
+  "custom_preference": "",
+  "search_window_used": "Offline labeled test fixture",
+  "created_at": "2026-12-16T09:38:54.903462+00:00",
+  "stages": [
+    {
+      "stage_number": 1,
+      "name": "Phrase Input",
+      "status": "completed",
+      "detail": "Search phrase: \"K12 B2B Sales\" (labeled_test_dataset · global)"
+    },
+    {
+      "stage_number": 2,
+      "name": "Post Discovery",
+      "status": "completed",
+      "detail": "5 posts resolved (Offline labeled test fixture) via Clearly Labeled Offline Test Dataset (Sample Profiles)"
+    },
+    {
+      "stage_number": 3,
+      "name": "Commenter Extraction",
+      "status": "completed",
+      "detail": "Captured 14 comment(s); 10 unique commenters across 5 posts"
+    },
+    {
+      "stage_number": 4,
+      "name": "AI Analysis",
+      "status": "completed",
+      "detail": "Analyzed 10 profile(s) with deterministic-test-rubric"
+    },
+    {
+      "stage_number": 5,
+      "name": "Ranking",
+      "status": "completed",
+      "detail": "Ranked by balanced (all ecosystem)"
+    },
+    {
+      "stage_number": 6,
+      "name": "Results",
+      "status": "completed",
+      "detail": "Saved run run_f1fd2e96a7 with CSV/JSON export traceability"
+    }
+  ],
+  "posts": [
+    {
+      "id": "p_f5ce27d37a",
+      "post_url": "https://www.linkedin.com/posts/sample-k12-host-01_k12-b2b-sales-procurement-test-01",
+      "author": "Sample Author 01 (Test Fixture)",
+      "published_date": "2026-11-28",
+      "snippet": "K12 B2B Sales in India: why principals and school trustees rely on peer referrals over cold outreach before annual budget lock-in.",
+      "commenter_count": 4,
+      "raw_comment_count": 4,
+      "phrase_match": "exact",
+      "reactions_count": 84,
+      "comments_count": 4,
+      "followers_count": null,
+      "applicants_count": null,
+      "company_name": null,
+      "location": null,
+      "credibility_score": null
+    },
+    {
+      "id": "p_b6e342c157",
+      "post_url": "https://www.linkedin.com/posts/sample-k12-host-02_school-trustee-edtech-buying-test-02",
+      "author": "Sample Author 02 (Test Fixture)",
+      "published_date": "2026-11-20",
+      "snippet": "Selling learning platforms to K-12 groups and school trusts: how former principals bridge product teams and management committees.",
+      "commenter_count": 3,
+      "raw_comment_count": 3,
+      "phrase_match": "related",
+      "reactions_count": 62,
+      "comments_count": 3,
+      "followers_count": null,
+      "applicants_count": null,
+      "company_name": null,
+      "location": null,
+      "credibility_score": null
+    },
+    {
+      "id": "p_90fd77392e",
+      "post_url": "https://www.linkedin.com/posts/sample-k12-host-03_multi-school-edtech-rollout-test-03",
+      "author": "Sample Author 03 (Test Fixture)",
+      "published_date": "2026-11-12",
+      "snippet": "K12 B2B Sales roundtables: scaling EdTech deployments from one campus to an 11-school trust.",
+      "commenter_count": 3,
+      "raw_comment_count": 3,
+      "phrase_match": "exact",
+      "reactions_count": 48,
+      "comments_count": 3,
+      "followers_count": null,
+      "applicants_count": null,
+      "company_name": null,
+      "location": null,
+      "credibility_score": null
+    },
+    {
+      "id": "p_dca76674c4",
+      "post_url": "https://www.linkedin.com/posts/sample-k12-host-04_edtech-school-ownership-test-04",
+      "author": "Sample Author 04 (Test Fixture)",
+      "published_date": "2026-11-04",
+      "snippet": "Why independent school owners and trustees collaborate on shared STEM and AI teacher training programs.",
+      "commenter_count": 2,
+      "raw_comment_count": 2,
+      "phrase_match": "related",
+      "reactions_count": 35,
+      "comments_count": 2,
+      "followers_count": null,
+      "applicants_count": null,
+      "company_name": null,
+      "location": null,
+      "credibility_score": null
+    },
+    {
+      "id": "p_3a56ba4e9c",
+      "post_url": "https://www.linkedin.com/posts/sample-k12-host-05_k12-principals-decision-makers-test-05",
+      "author": "Sample Author 05 (Test Fixture)",
+      "published_date": "2026-10-25",
+      "snippet": "Understanding K12 B2B Sales: why retired educators and ecosystem advisors shape long-term school trust decisions.",
+      "commenter_count": 2,
+      "raw_comment_count": 2,
+      "phrase_match": "exact",
+      "reactions_count": 51,
+      "comments_count": 2,
+      "followers_count": null,
+      "applicants_count": null,
+      "company_name": null,
+      "location": null,
+      "credibility_score": null
+    }
+  ],
+  "ranked_influencers": [
+    {
+      "rank": 1,
+      "commenter_id": "c_8c0d0756d28f",
+      "name": "Sample Profile 01 (School Advisor)",
+      "profile_url": "https://www.linkedin.com/in/sample-profile-01-advisor",
+      "current_role": "Independent School Advisor & Former Principal",
+      "organization": "Sample K12 Advisory",
+      "location": "Bengaluru, India",
+      "ecosystem_indicators": [
+        "school_consultant_advisor",
+        "former_principal_or_leader",
+        "edu_entrepreneur_network_pro",
+        "multi_school_operator",
+        "school_decision_maker_connector"
+      ],
+      "school_ecosystem_fit": 40,
+      "authority_and_reach": 26,
+      "engagement_intent": 29,
+      "multi_post_bonus": 10,
+      "relevance_score": 97.0,
+      "confidence": "high",
+      "match_explanation": "[Deterministic Test Mode] Topic \"K12 B2B Sales\" matched 5 indicator(s) across 3 post(s).",
+      "commented_posts": [
+        {
+          "post_id": "p_f5ce27d37a",
+          "post_url": "https://www.linkedin.com/posts/sample-k12-host-01_k12-b2b-sales-procurement-test-01",
+          "author": "Sample Author 01 (Test Fixture)",
+          "comment_text": "Spot on. Across the 16 schools I advise, principals rarely shortlist vendors without a warm introduction from a trusted school leader.",
+          "comment_date": "2026-11-29"
+        },
+        {
+          "post_id": "p_b6e342c157",
+          "post_url": "https://www.linkedin.com/posts/sample-k12-host-02_school-trustee-edtech-buying-test-02",
+          "author": "Sample Author 02 (Test Fixture)",
+          "comment_text": "I regularly host principal roundtables to validate whether an EdTech workflow reduces teacher workload before recommending a pilot.",
+          "comment_date": "2026-11-21"
+        },
+        {
+          "post_id": "p_3a56ba4e9c",
+          "post_url": "https://www.linkedin.com/posts/sample-k12-host-05_k12-principals-decision-makers-test-05",
+          "author": "Sample Author 05 (Test Fixture)",
+          "comment_text": "Trustees remember who helped solve compliance and teacher training first; relationship equity precedes every commercial contract.",
+          "comment_date": "2026-10-26"
+        }
+      ],
+      "data_origin": "labeled_test_dataset"
+    },
+    {
+      "rank": 2,
+      "commenter_id": "c_ee8bf58cad11",
+      "name": "Sample Profile 05 (Edu Founder)",
+      "profile_url": "https://www.linkedin.com/in/sample-profile-05-founder",
+      "current_role": "Founder & Edu-Entrepreneur",
+      "organization": "Sample LearnLab Foundation",
+      "location": "New Delhi, India",
+      "ecosystem_indicators": [
+        "former_principal_or_leader",
+        "edu_entrepreneur_network_pro",
+        "multi_school_operator",
+        "school_decision_maker_connector"
+      ],
+      "school_ecosystem_fit": 36,
+      "authority_and_reach": 26,
+      "engagement_intent": 27,
+      "multi_post_bonus": 5,
+      "relevance_score": 86.6,
+      "confidence": "high",
+      "match_explanation": "[Deterministic Test Mode] Topic \"K12 B2B Sales\" matched 4 indicator(s) across 2 post(s).",
+      "commented_posts": [
+        {
+          "post_id": "p_b6e342c157",
+          "post_url": "https://www.linkedin.com/posts/sample-k12-host-02_school-trustee-edtech-buying-test-02",
+          "author": "Sample Author 02 (Test Fixture)",
+          "comment_text": "Our fastest school partnerships came through retired principals and regional school associations rather than ads.",
+          "comment_date": "2026-11-22"
+        },
+        {
+          "post_id": "p_dca76674c4",
+          "post_url": "https://www.linkedin.com/posts/sample-k12-host-04_edtech-school-ownership-test-04",
+          "author": "Sample Author 04 (Test Fixture)",
+          "comment_text": "Shared cluster workshops let 10–15 independent schools pilot new labs without heavy upfront procurement friction.",
+          "comment_date": "2026-11-05"
+        }
+      ],
+      "data_origin": "labeled_test_dataset"
+    },
+    {
+      "rank": 3,
+      "commenter_id": "c_b1c202af863a",
+      "name": "Sample Profile 02 (Managing Trustee)",
+      "profile_url": "https://www.linkedin.com/in/sample-profile-02-trustee",
+      "current_role": "Managing Trustee & School Director",
+      "organization": "Sample Public Schools Trust",
+      "location": "Pune, India",
+      "ecosystem_indicators": [
+        "school_director_owner_trustee",
+        "multi_school_operator"
+      ],
+      "school_ecosystem_fit": 28,
+      "authority_and_reach": 26,
+      "engagement_intent": 27,
+      "multi_post_bonus": 5,
+      "relevance_score": 79.4,
+      "confidence": "high",
+      "match_explanation": "[Deterministic Test Mode] Topic \"K12 B2B Sales\" matched 2 indicator(s) across 2 post(s).",
+      "commented_posts": [
+        {
+          "post_id": "p_f5ce27d37a",
+          "post_url": "https://www.linkedin.com/posts/sample-k12-host-01_k12-b2b-sales-procurement-test-01",
+          "author": "Sample Author 01 (Test Fixture)",
+          "comment_text": "We lock our academic budgets in Q4. Vendors who clearly demonstrate student outcomes and multi-year ROI across campuses earn board approval.",
+          "comment_date": "2026-11-29"
+        },
+        {
+          "post_id": "p_90fd77392e",
+          "post_url": "https://www.linkedin.com/posts/sample-k12-host-03_multi-school-edtech-rollout-test-03",
+          "author": "Sample Author 03 (Test Fixture)",
+          "comment_text": "Cross-campus rollout succeeds when central academic directors own implementation milestones from day one.",
+          "comment_date": "2026-11-13"
+        }
+      ],
+      "data_origin": "labeled_test_dataset"
+    },
+    {
+      "rank": 4,
+      "commenter_id": "c_ef022bf5aed5",
+      "name": "Sample Profile 10 (Retired Principal)",
+      "profile_url": "https://www.linkedin.com/in/sample-profile-10-retired",
+      "current_role": "Senior Education Mentor & Former Principal",
+      "organization": "Sample National School Leaders Forum",
+      "location": "Chennai, India",
+      "ecosystem_indicators": [
+        "former_principal_or_leader",
+        "edu_entrepreneur_network_pro",
+        "multi_school_operator",
+        "school_decision_maker_connector"
+      ],
+      "school_ecosystem_fit": 36,
+      "authority_and_reach": 26,
+      "engagement_intent": 22,
+      "multi_post_bonus": 0,
+      "relevance_score": 77.1,
+      "confidence": "high",
+      "match_explanation": "[Deterministic Test Mode] Topic \"K12 B2B Sales\" matched 4 indicator(s) across 1 post(s).",
+      "commented_posts": [
+        {
+          "post_id": "p_3a56ba4e9c",
+          "post_url": "https://www.linkedin.com/posts/sample-k12-host-05_k12-principals-decision-makers-test-05",
+          "author": "Sample Author 05 (Test Fixture)",
+          "comment_text": "Happy to connect authentic EdTech builders with school heads looking for practical classroom impact.",
+          "comment_date": "2026-10-27"
+        }
+      ],
+      "data_origin": "labeled_test_dataset"
+    },
+    {
+      "rank": 5,
+      "commenter_id": "c_7e3f3038c3e4",
+      "name": "Sample Profile 08 (School Chain VP)",
+      "profile_url": "https://www.linkedin.com/in/sample-profile-08-vp",
+      "current_role": "VP Partnerships - School Networks",
+      "organization": "Sample EduConnect India",
+      "location": "Kochi, India",
+      "ecosystem_indicators": [
+        "former_principal_or_leader",
+        "school_decision_maker_connector"
+      ],
+      "school_ecosystem_fit": 31,
+      "authority_and_reach": 26,
+      "engagement_intent": 24,
+      "multi_post_bonus": 0,
+      "relevance_score": 74.4,
+      "confidence": "high",
+      "match_explanation": "[Deterministic Test Mode] Topic \"K12 B2B Sales\" matched 2 indicator(s) across 1 post(s).",
+      "commented_posts": [
+        {
+          "post_id": "p_90fd77392e",
+          "post_url": "https://www.linkedin.com/posts/sample-k12-host-03_multi-school-edtech-rollout-test-03",
+          "author": "Sample Author 03 (Test Fixture)",
+          "comment_text": "Co-hosting regional principals forums has shortened our K12 enterprise sales cycle from 9 months to 3 months.",
+          "comment_date": "2026-11-14"
+        }
+      ],
+      "data_origin": "labeled_test_dataset"
+    },
+    {
+      "rank": 6,
+      "commenter_id": "c_70d39e7a16e4",
+      "name": "Sample Profile 07 (Academic Director)",
+      "profile_url": "https://www.linkedin.com/in/sample-profile-07-director",
+      "current_role": "Academic Director (K-12 Cluster)",
+      "organization": "Sample International Schools Group",
+      "location": "New Delhi, India",
+      "ecosystem_indicators": [
+        "school_director_owner_trustee",
+        "multi_school_operator"
+      ],
+      "school_ecosystem_fit": 28,
+      "authority_and_reach": 26,
+      "engagement_intent": 22,
+      "multi_post_bonus": 0,
+      "relevance_score": 69.9,
+      "confidence": "high",
+      "match_explanation": "[Deterministic Test Mode] Topic \"K12 B2B Sales\" matched 2 indicator(s) across 1 post(s).",
+      "commented_posts": [
+        {
+          "post_id": "p_90fd77392e",
+          "post_url": "https://www.linkedin.com/posts/sample-k12-host-03_multi-school-edtech-rollout-test-03",
+          "author": "Sample Author 03 (Test Fixture)",
+          "comment_text": "When evaluating tools for all 11 schools, teacher onboarding clarity decides whether we renew for year two.",
+          "comment_date": "2026-11-14"
+        }
+      ],
+      "data_origin": "labeled_test_dataset"
+    },
+    {
+      "rank": 7,
+      "commenter_id": "c_f6d06da35263",
+      "name": "Sample Profile 09 (School Owner)",
+      "profile_url": "https://www.linkedin.com/in/sample-profile-09-owner",
+      "current_role": "Owner & Chairperson",
+      "organization": "Sample Heritage Academy",
+      "location": "Jaipur, India",
+      "ecosystem_indicators": [
+        "school_director_owner_trustee",
+        "edu_entrepreneur_network_pro"
+      ],
+      "school_ecosystem_fit": 28,
+      "authority_and_reach": 26,
+      "engagement_intent": 22,
+      "multi_post_bonus": 0,
+      "relevance_score": 69.9,
+      "confidence": "high",
+      "match_explanation": "[Deterministic Test Mode] Topic \"K12 B2B Sales\" matched 2 indicator(s) across 1 post(s).",
+      "commented_posts": [
+        {
+          "post_id": "p_dca76674c4",
+          "post_url": "https://www.linkedin.com/posts/sample-k12-host-04_edtech-school-ownership-test-04",
+          "author": "Sample Author 04 (Test Fixture)",
+          "comment_text": "School owners actively ask fellow chairs at state meetings which EdTech partners actually support teachers on campus.",
+          "comment_date": "2026-11-06"
+        }
+      ],
+      "data_origin": "labeled_test_dataset"
+    },
+    {
+      "rank": 8,
+      "commenter_id": "c_30520816e33f",
+      "name": "Sample Profile 04 (Academic Coach)",
+      "profile_url": "https://www.linkedin.com/in/sample-profile-04-coach",
+      "current_role": "K-12 Accreditation & Quality Auditor",
+      "organization": "Sample EdAudit Consulting",
+      "location": "Hyderabad, India",
+      "ecosystem_indicators": [
+        "school_consultant_advisor",
+        "multi_school_operator"
+      ],
+      "school_ecosystem_fit": 28,
+      "authority_and_reach": 14,
+      "engagement_intent": 22,
+      "multi_post_bonus": 0,
+      "relevance_score": 59.1,
+      "confidence": "high",
+      "match_explanation": "[Deterministic Test Mode] Topic \"K12 B2B Sales\" matched 2 indicator(s) across 1 post(s).",
+      "commented_posts": [
+        {
+          "post_id": "p_f5ce27d37a",
+          "post_url": "https://www.linkedin.com/posts/sample-k12-host-01_k12-b2b-sales-procurement-test-01",
+          "author": "Sample Author 01 (Test Fixture)",
+          "comment_text": "Peer credibility from experienced school consultants matters far more than product pitch decks during trustee reviews.",
+          "comment_date": "2026-11-30"
+        }
+      ],
+      "data_origin": "labeled_test_dataset"
+    },
+    {
+      "rank": 9,
+      "commenter_id": "c_266135ba79d7",
+      "name": "Sample Profile 03 (SaaS SDR)",
+      "profile_url": "https://www.linkedin.com/in/sample-profile-03-saas-rep",
+      "current_role": "Enterprise SDR",
+      "organization": "Sample Horizontal Cloud CRM",
+      "location": "Mumbai, India",
+      "ecosystem_indicators": [],
+      "school_ecosystem_fit": 4,
+      "authority_and_reach": 14,
+      "engagement_intent": 13,
+      "multi_post_bonus": 0,
+      "relevance_score": 29.4,
+      "confidence": "high",
+      "match_explanation": "[Deterministic Test Mode] Topic \"K12 B2B Sales\" matched 0 indicator(s) across 1 post(s).",
+      "commented_posts": [
+        {
+          "post_id": "p_f5ce27d37a",
+          "post_url": "https://www.linkedin.com/posts/sample-k12-host-01_k12-b2b-sales-procurement-test-01",
+          "author": "Sample Author 01 (Test Fixture)",
+          "comment_text": "Great B2B sales advice! Cold calling plus automated cadences worked well for our CRM outbound team last quarter.",
+          "comment_date": "2026-11-30"
+        }
+      ],
+      "data_origin": "labeled_test_dataset"
+    },
+    {
+      "rank": 10,
+      "commenter_id": "c_606f98d1f0e6",
+      "name": "Sample Profile 06 (Noise Commenter)",
+      "profile_url": "https://www.linkedin.com/in/sample-profile-06-minimal",
+      "current_role": null,
+      "organization": null,
+      "location": null,
+      "ecosystem_indicators": [],
+      "school_ecosystem_fit": 4,
+      "authority_and_reach": 14,
+      "engagement_intent": 13,
+      "multi_post_bonus": 0,
+      "relevance_score": 29.4,
+      "confidence": "medium",
+      "match_explanation": "[Deterministic Test Mode] Topic \"K12 B2B Sales\" matched 0 indicator(s) across 1 post(s).",
+      "commented_posts": [
+        {
+          "post_id": "p_b6e342c157",
+          "post_url": "https://www.linkedin.com/posts/sample-k12-host-02_school-trustee-edtech-buying-test-02",
+          "author": "Sample Author 02 (Test Fixture)",
+          "comment_text": "Interested, please DM details.",
+          "comment_date": "2026-11-22"
+        }
+      ],
+      "data_origin": "labeled_test_dataset"
+    }
+  ],
+  "compliance_notice": "Data minimization active: stores only outreach-relevant professional fields, source post traceability links, and explicit data provenance. Use only authorized sources; do not bypass LinkedIn auth, CAPTCHA, or rate limits."
+}

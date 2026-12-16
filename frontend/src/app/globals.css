@@ -172,7 +172,7 @@ h4,
 .search-input::placeholder,
 .input::placeholder,
 .textarea::placeholder {
-  color: var(--neutral);
+  color: var(--text-secondary);
 }
 
 .input,
@@ -253,13 +253,13 @@ h4,
 }
 
 .btn-primary {
-  background: var(--primary);
+  background: var(--primary-hover);
   color: var(--bg);
 }
 
 .btn-primary:not(:disabled):hover {
-  background: var(--primary-hover);
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+  background: #4338CA;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
 }
 
 .btn-secondary {
@@ -308,7 +308,7 @@ h4,
 }
 
 .chip-active {
-  background: var(--primary);
+  background: var(--primary-hover);
   color: var(--bg);
 }
 
@@ -374,7 +374,7 @@ h4,
 }
 
 .genesis-toggle[aria-checked="true"] {
-  background: var(--primary);
+  background: var(--primary-hover);
 }
 
 /* Stacked List Rows */
@@ -400,12 +400,12 @@ h4,
 }
 
 .link-interactive {
-  color: var(--primary);
+  color: var(--primary-hover);
   text-decoration: none;
 }
 
 .link-interactive:hover {
-  color: var(--primary-hover);
+  color: #4338CA;
   text-decoration: underline;
 }
 

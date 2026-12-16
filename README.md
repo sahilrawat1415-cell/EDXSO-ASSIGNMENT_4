@@ -24,8 +24,8 @@ assignment 4/
 │   │   ├── ai.py              # Stages 4–5 (Groq Qwen structured analysis + anchored ranking)
 │   │   └── db.py              # SQLite persistence + CSV/JSON traceable exporters
 │   ├── data/
-│   │   ├── k12_test_dataset.json        # Verified real-profile K-12 snapshot (5 posts, 23 real commenters)
-│   │   └── sample_supplied_comments.csv # CSV template for user-exported comments
+│   │   ├── k12_test_dataset.json        # Clearly labeled synthetic test fixture (5 posts, 14 comments, 10 sample profiles)
+│   │   └── sample_supplied_comments.csv # Sample template CSV with clearly marked test rows
 │   ├── tests/
 │   │   └── test_pipeline.py   # pytest suite for dedup, traceability, ranking, recency, region, city, preferences
 │   ├── schema.sql             # Relational SQLite schema
@@ -42,6 +42,7 @@ assignment 4/
 │   ├── package.json
 │   └── .env.example
 ├── vercel.json                # Vercel Services routing (Next.js frontend + FastAPI backend)
+├── sample_output/             # Sample CSV & JSON exports generated from labeled test fixture
 ├── docs/
 │   └── technical_note.md      # Architecture, compliance, AI ranking & limitations
 └── genesis-DESIGN.md          # UI design system specification
@@ -106,10 +107,10 @@ uv run python -m app.cli run "K12 EdTech" --mode tavily_supplied --post-focus di
 # 3. Live Tavily Regional Job Search ranked by LinkedIn Company Followers & Applicants
 uv run python -m app.cli run "EdTech Sales" --mode tavily_supplied --post-focus job --region india_delhi_ncr --max-age-days 180 --ai-mode groq_qwen
 
-# 4. Live Tavily Posts + User-Exported Comments CSV
-uv run python -m app.cli run "K12 B2B Sales" --mode tavily_supplied --comments-file data\sample_supplied_comments.csv --ai-mode groq_qwen
+# 4. Sample Format Check (uses offline synthetic template CSV — do NOT mix with live runs)
+uv run python -m app.cli run "K12 B2B Sales" --mode supplied_only --comments-file data\sample_supplied_comments.csv --ai-mode deterministic_test
 
-# 5. Verified Real K12 Snapshot (5 real posts, 23 real profiles) + Groq Qwen
+# 5. Labeled Synthetic Test Fixture (5 test posts, 10 sample profiles) + Groq Qwen
 uv run python -m app.cli run "K12 B2B Sales" --mode labeled_test_dataset --ai-mode groq_qwen
 
 # 6. Offline deterministic verification (no API keys required)
@@ -138,7 +139,8 @@ uv run pytest -v
 
 ## Compliance & Data Handling
 
-- Uses only authorized access methods: **Tavily** search/extract on publicly indexed LinkedIn content, **user-supplied/exported** post comments (CSV/JSON upload or paste), and a **verified real Tavily-retrieved K-12 snapshot** (`k12_test_dataset.json`, 5 real posts and 23 unique real profiles—zero fabricated/placeholder profiles).
-- Does not bypass LinkedIn authentication, CAPTCHA, or rate limits.
-- Stores only outreach-necessary professional metadata in SQLite (`./data/discovery.db` locally with `DATA_RETENTION_DAYS=30` cleanup and instant run deletion; `/tmp/discovery.db` on Vercel).
+- Uses only authorized access methods: **Tavily** search/extract on publicly indexed LinkedIn content (searching the last 60 days first before widening if fewer than 5 posts match), **user-supplied/exported** post comments (CSV/JSON upload or paste), and a **clearly labeled synthetic test fixture** (`k12_test_dataset.json`, 5 test posts and 10 unique sample profiles) with zero real people's data committed to GitHub.
+- Does not bypass LinkedIn authentication, CAPTCHA, or rate limits. Missing fields stay explicitly marked `not available` (`unknown` for unknown post dates) and posts are honestly labeled `exact` vs `related` phrase match.
+- Stores only outreach-necessary professional metadata in SQLite (`./data/discovery.db` locally with `DATA_RETENTION_DAYS=30` cleanup and instant run deletion; `/tmp/discovery.db` ephemeral storage on Vercel).
+- Sample outputs from the offline test fixture live in [sample_output/](sample_output/); real reviewer exports should be shared privately rather than committed.
 - See [docs/technical_note.md](docs/technical_note.md) for full architecture, compliance boundaries, AI ranking logic, and limitations.

@@ -80,7 +80,7 @@ def execute_pipeline(request: RunRequest, db: Database) -> RunResponse:
     run_id = f"run_{uuid.uuid4().hex[:10]}"
     created_at = datetime.now(timezone.utc).isoformat()
 
-    raw_posts, raw_comments, data_label, stage3_warning = load_ingestion_data(
+    raw_posts, raw_comments, data_label, stage3_warning, search_window_used = load_ingestion_data(
         phrase=request.phrase.strip(),
         data_mode=request.data_mode,
         max_posts=request.max_posts,
@@ -94,6 +94,11 @@ def execute_pipeline(request: RunRequest, db: Database) -> RunResponse:
         supplied_comments=request.supplied_comments,
     )
 
+    raw_by_post_url: dict[str, int] = {}
+    for rc in raw_comments:
+        key = normalize_linkedin_url(rc.post_url)
+        raw_by_post_url[key] = raw_by_post_url.get(key, 0) + 1
+
     posts = [
         PostRecord(
             id=f"p_{uuid.uuid4().hex[:10]}",
@@ -102,6 +107,8 @@ def execute_pipeline(request: RunRequest, db: Database) -> RunResponse:
             published_date=p.published_date,
             snippet=p.snippet,
             commenter_count=0,
+            raw_comment_count=max(p.raw_comment_count, raw_by_post_url.get(normalize_linkedin_url(p.post_url), 0)),
+            phrase_match=p.phrase_match,
             reactions_count=p.reactions_count,
             comments_count=p.comments_count,
             followers_count=p.followers_count,
@@ -151,6 +158,7 @@ def execute_pipeline(request: RunRequest, db: Database) -> RunResponse:
         target_persona=request.target_persona,
         ranking_priority=request.ranking_priority,
         custom_preference=request.custom_preference,
+        search_window_used=search_window_used,
     )
 
     stages = [
@@ -164,13 +172,14 @@ def execute_pipeline(request: RunRequest, db: Database) -> RunResponse:
             stage_number=2,
             name="Post Discovery",
             status="completed" if posts else "warning",
-            detail=f"{len(posts)} posts resolved from {data_label}",
+            detail=f"{len(posts)} posts resolved ({search_window_used}) via {data_label}",
         ),
         StageSummary(
             stage_number=3,
             name="Commenter Extraction",
             status="warning" if stage3_warning else "completed",
-            detail=stage3_warning or f"{len(commenters)} unique commenters deduplicated across {len(posts)} posts",
+            detail=stage3_warning
+            or f"Captured {sum(p.raw_comment_count for p in posts)} comment(s); {len(commenters)} unique commenters across {len(posts)} posts",
         ),
         StageSummary(
             stage_number=4,
@@ -205,6 +214,7 @@ def execute_pipeline(request: RunRequest, db: Database) -> RunResponse:
         target_persona=request.target_persona,
         ranking_priority=request.ranking_priority,
         custom_preference=request.custom_preference,
+        search_window_used=search_window_used,
         created_at=created_at,
         stages=stages,
         posts=posts,
